@@ -1,4 +1,5 @@
 import { playbooks, type Playbook, type Scenario } from './catalog';
+import { PROMPT_AGENT_NODE } from './architecture';
 import { recommendWorkshop, formatWorkshopSpecMarkdown, ESSENTIAL_SAFEGUARDS, type WorkshopSpec } from './workshop';
 
 export type AdvisorPath = 'idea' | 'scenario';
@@ -313,6 +314,7 @@ export function buildAdvisorPackage(args: {
   workshopSpec?: WorkshopSpec;
 }): AdvisorPackage {
   const requirements = requirementsByIds(args.requirementIds);
+  const promptAgent = Boolean(args.workshopSpec?.buildingBlocks.includes(PROMPT_AGENT_NODE.label));
   const selectedPlaybooks = args.workshopSpec
     ? playbooks.filter(p => args.workshopSpec!.guides.some(g => g.slug === p.slug))
     : recommendWorkshop(args.intent).guides.map(g => g.playbook);
@@ -321,7 +323,7 @@ export function buildAdvisorPackage(args: {
     'microsoft-foundry',
     ...(args.workshopSpec ? [] : requirements.flatMap(r => r.buildSkills)),
     ...selectedPlaybooks.flatMap(p => p.buildSkills ?? []),
-  ]).filter(s => s !== 'agentic-loop');
+  ]).filter(s => s !== 'agentic-loop' && !(promptAgent && s === 'copilot-sdk'));
   const deploymentSkills = unique([
     ...DEFAULT_DEPLOYMENT_SKILLS,
     ...requirements.flatMap(r => r.deploymentSkills),
@@ -352,10 +354,14 @@ export function buildAdvisorPackage(args: {
         : 'SDD with foundry-agentic-loop-workflow: Specify → Implement → Verify → Deploy. Planning is part of Specify, not a separate Plan phase. Start with an Azure subscription and create the Foundry project through the workflow. Require spec approval and always pause before azd up; portal scope confirmation is not deployment approval'}.\n\n` +
         `Respect any existing AGENTS.md mode lock. Confirm a mode switch before rewriting it, preserve unrelated instructions, and keep Azure target settings only in .azure/deployment-plan.md.\n\n`) +
     `Run the skill-owned read-only RBAC and placement preflight before creating resources. Report all permission gaps together and stop on BLOCKED or ERROR; do not grant permissions to bypass this gate. Confirm billable changes before making them.\n\n` +
-    `Freeze the implementation contract before parallel work and prove the minimal hosted integration before expanding the app. ` +
+    `Freeze the implementation contract before parallel work and prove the minimal agent integration before expanding the app. ` +
     (args.workshopSpec
-      ? `Use the selected Agentic Backbone: GitHub Copilot SDK, Foundry Hosted Agents with the Responses API, and Foundry Models. The selected reference architecture records explicit workshop choices, including linked agent capabilities and App Insights for Tracing, not services inferred from the brief. Do not silently add optional components from the brief or guide examples. ${args.workshopSpec.buildingBlocks.includes('Azure Container Apps') ? 'Use the selected Azure Container Apps for frontend/backend hosting, not as a replacement for Foundry agent hosting.' : 'Azure Container Apps is not selected. Do not reintroduce it from plugin defaults or guide examples; confirm alternative frontend/backend hosting and its deployment command before provisioning or deployment.'} If implementation needs an additional component or a different harness, explain why and confirm the scope change first. Respect the Foundry model choice: Auto delegates selection to Copilot during the build; never silently substitute an explicit choice. Validate model availability, quota and requested image/speech capabilities, using dedicated models where needed; report blockers or confirm scope changes before deployment. Preserve managed identities and least-privilege RBAC regardless of optional service selections. `
-      : `Use Foundry hosted agents with the Responses API, a governed toolbox for tools and skills, Foundry IQ when private knowledge needs grounding, managed identities and least-privilege RBAC, and OpenTelemetry into one Application Insights. Use Copilot SDK for runtime skills; use Microsoft Agent Framework for basic agents and explicit workflows. Clarify a workflow that also needs skills. `) +
+      ? `Use the selected Agentic Backbone: Microsoft Copilot harness, ${promptAgent
+        ? 'a Foundry prompt agent on the managed Copilot harness (preview; kind: prompt with harness.type: microsoft_copilot_preview, invoked through the Responses API on the agent endpoint with a conversation)'
+        : 'a Foundry hosted agent with the Responses API'}, and Foundry Models. The selected reference architecture records explicit workshop choices, including linked agent capabilities and App Insights for Tracing, not services inferred from the brief. Do not silently add optional components from the brief or guide examples. ${promptAgent
+        ? 'Prompt Agent is selected: use the public microsoft-foundry skill for the managed harness workflow; the maintained guides describe hosted-agent implementations, so adapt them to the prompt agent runtime (skills pinned by immutable version, tools through an attached toolbox, no runtime skill download or in-process OpenTelemetry code) and stop to confirm a hosted agent if a guide or capability requirement is hosted-only. '
+        : 'Prompt Agent is not selected: build a hosted agent and do not switch to a managed prompt agent without confirming the scope change. '}${args.workshopSpec.buildingBlocks.includes('Azure Container Apps') ? 'Use the selected Azure Container Apps for frontend/backend hosting, not as a replacement for Foundry agent hosting.' : 'Azure Container Apps is not selected. Do not reintroduce it from plugin defaults or guide examples; confirm alternative frontend/backend hosting and its deployment command before provisioning or deployment.'} If implementation needs an additional component, a different harness or a different agent runtime, explain why and confirm the scope change first. Respect the Foundry model choice: Auto delegates selection to Copilot during the build; never silently substitute an explicit choice. Validate model availability, quota and requested image/speech capabilities, using dedicated models where needed; report blockers or confirm scope changes before deployment. Preserve managed identities and least-privilege RBAC regardless of optional service selections. `
+      : `Use Foundry hosted agents with the Responses API, a governed toolbox for tools and skills, Foundry IQ when private knowledge needs grounding, managed identities and least-privilege RBAC, and OpenTelemetry into one Application Insights. Use the Microsoft Copilot harness in a hosted agent for runtime skills, or in a managed prompt agent (preview) only when the brief asks for a no-code runtime and its documented limits fit; use Microsoft Agent Framework for basic agents and explicit workflows. Clarify a workflow that also needs skills. `) +
     `Add complementary services only when the confirmed scope needs them.\n\n` +
     (execution === 'agentic-loop'
       ? `Each SDD phase needs a lead and an independent fresh-context reviewer, evidence-based gates and bounded fix rounds. Pause with evidence when a gate cannot pass; never silently waive it. Preserve flight records in .agentic-loop/runs/ and verified lessons in docs/LOOP.md. Resume journaled work rather than rerunning completed steps.\n\n`

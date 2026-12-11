@@ -45,7 +45,7 @@
     "name": "Multi-Agent Orchestration",
     "icon": "GitBranch",
     "level": "Intermediate",
-    "summary": "Coordinate a product launch with a MAF workflow, MAF specialists, and a Copilot SDK research agent.",
+    "summary": "Coordinate a product launch with a MAF workflow, MAF specialists, and a Copilot harness research agent.",
     "use_when": "A workflow needs heterogeneous agents collaborating through typed hand-offs and governed skills.",
     "patterns": ["Multi-Agent Orchestration", "Domain-Specific Agents"],
     "capabilities": ["Frontier Models"],

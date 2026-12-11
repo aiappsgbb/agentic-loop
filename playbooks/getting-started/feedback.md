@@ -143,9 +143,9 @@ The verify step paused because the backend local server failed to start: `azure-
 
 Preflight paused because the standalone `bicep` command was missing, although Azure CLI was present. The process continued by checking whether Azure CLI's bundled Bicep was available and installing the standalone Bicep CLI if needed.
 
-### 17. Prefer GitHub Copilot SDK as agentic-loop default
+### 17. Prefer the Microsoft Copilot harness as agentic-loop default
 
-Proposal: specifically for the `agentic-loop` skill, the default agent framework should be GitHub Copilot SDK. Microsoft Agent Framework should be considered only when workflow orchestration is required to manage agent sequences or true multi-agent orchestration.
+Proposal (originally written as "prefer GitHub Copilot SDK"; the harness is now called the Microsoft Copilot harness): specifically for the `agentic-loop` skill, the default agent framework should be the Microsoft Copilot harness (`github-copilot-sdk` package) running as a hosted agent. Microsoft Agent Framework should be considered only when workflow orchestration is required to manage agent sequences or true multi-agent orchestration. The Copilot harness can also run as a managed prompt agent (preview) when the spec asks for no code and no container.
 
 ### 18. Hosted-agent code deploy needs dependency strategy guidance
 
@@ -201,8 +201,8 @@ These belong in `agentic-loop` because they shape the default architecture, work
 
 | Improvement | Why it belongs here |
 |---|---|
-| Prefer GitHub Copilot SDK by default; use Microsoft Agent Framework only for workflow orchestration, agent sequences, or true multi-agent coordination. | This is an architecture/default-selection policy. |
-| Recommend `copilot-sdk` before `microsoft-agent-framework` unless orchestration triggers are present. | Companion skill selection belongs with post-spec interpretation. |
+| Prefer the Microsoft Copilot harness by default; use Microsoft Agent Framework only for workflow orchestration, agent sequences, or true multi-agent coordination. | This is an architecture/default-selection policy. |
+| Recommend the `copilot-sdk` build skill (Copilot harness build skill) before `microsoft-agent-framework` unless orchestration triggers are present. | Companion skill selection belongs with post-spec interpretation. |
 | Check GitHub CLI version, use `gh skill install` as canonical, and distinguish GitHub skills from Copilot CLI plugins. | This is setup guidance for installing companion skills. |
 | Provide GHCP tooling guidance for VS Code, standalone PowerShell, the Copilot app, and PowerShell inside VS Code. | This is cross-cutting workflow guidance, not stage-specific validation. |
 | Define when to use `/fleet`, `/subagent`, and `/rubber-duck`. | These choices shape the agentic workflow itself. |
@@ -277,7 +277,7 @@ gh skill list --dir .github/skills
 14. Validate generated Azure resource names against service-specific limits, including Azure Container Apps' 32-character Container App name limit, before running `azd provision`.
 15. Pin or validate compatible Azure Monitor and OpenTelemetry package versions before running local backend verification.
 16. Include Bicep CLI preflight checks that distinguish standalone `bicep` availability from Azure CLI's bundled Bicep support.
-17. Update `agentic-loop` defaults to prefer GitHub Copilot SDK, using Microsoft Agent Framework only for workflow orchestration or true multi-agent scenarios.
+17. Update `agentic-loop` defaults to prefer the Microsoft Copilot harness, using Microsoft Agent Framework only for workflow orchestration or true multi-agent scenarios.
 18. Document hosted-agent dependency packaging choices for uv lock files versus `requirements.txt`.
 19. Generate service-specific `.dockerignore` files whenever `remoteBuild: true` is configured.
 20. Add containerized startup checks for backend/frontend images before cloud deployment.

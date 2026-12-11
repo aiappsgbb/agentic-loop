@@ -90,10 +90,34 @@ GitHub Copilot-powered tools are good examples because coding work naturally nee
 | GitHub Copilot surface | Harness role |
 | --- | --- |
 | **Copilot CLI / local agent tools** | The local harness gives the agent workspace context, shell/file tools, permission gates, session state, and user-facing progress. |
-| **GitHub Copilot SDK via Microsoft Agent Framework** | Agent Framework can wrap GitHub Copilot as a backend agent with sessions, function tools, permission handlers, MCP servers, tracing, and application-owned orchestration. |
+| **Copilot harness (`github-copilot-sdk`) via Microsoft Agent Framework** | Agent Framework can wrap GitHub Copilot as a backend agent with sessions, function tools, permission handlers, MCP servers, tracing, and application-owned orchestration. |
 | **Copilot cloud agent** | GitHub provides the harness: ephemeral GitHub Actions environment, repository research, planning, branch changes, test execution, logs, PR creation, custom instructions, and MCP configuration. |
 
 GitHub Copilot is an agent/tool surface that either **comes with its own harness** or can be **embedded inside another harness** such as Microsoft Agent Framework.
+
+## Microsoft Copilot harness on Foundry 🏗️
+
+The **Microsoft Copilot harness** runs in a Foundry agent in two shapes. The difference is who owns the harness: your code (hosted agent) or Foundry (prompt agent, preview).
+
+| Shape | Who owns the harness | What you get |
+| --- | --- | --- |
+| **Hosted agent with the Copilot harness** (code-based; default for this site) | You. Ship a container or zip that embeds the harness through the `github-copilot-sdk` package, and own framework, orchestration, dependencies, and protocols. | BYOK against Foundry models over the Responses API, runtime skill download from Foundry Skills, a toolbox MCP bridge, and in-process OpenTelemetry. |
+| **Prompt agent with the Copilot harness** (managed; preview) | Foundry. Declare `kind: prompt` and `harness.type: microsoft_copilot_preview`; there is no agent code, container, or hosted-agent protocol. Foundry operates the harness and its sandbox. | Harness tools (file system read and write, shell, web fetch, subagents), skills pinned by immutable version, toolbox and function tools, and a conversation-scoped workspace. |
+
+### When to choose which
+
+| Situation | Choose |
+| --- | --- |
+| Default for agentic-loop playbooks and `/spec2cloud` | Hosted agent with the Copilot harness: GA runtime, BYOK, runtime Foundry Skills download, toolbox MCP bridge, full OpenTelemetry. |
+| The spec asks for a prompt agent, a managed harness, or "no code, no container" | Prompt agent with the Copilot harness (preview). |
+| Behavior fits instructions + skills + toolbox or declared tools + harness tools, the region and model are supported, and preview is acceptable for the pilot | Prompt agent with the Copilot harness (preview). |
+| Custom code, orchestration, middleware or dependencies, or a Microsoft Agent Framework graph/workflow | Hosted agent (or Microsoft Agent Framework for explicit workflow orchestration). |
+| Custom protocols, WebSocket or real-time audio, voice, or multi-agent A2A orchestrators | Hosted agent. |
+| BYOK/BYOM, Foundry Memory, an unsupported region or model, the project-level Responses endpoint, or GA-only production commitments | Hosted agent. |
+
+Hosted agents **download** Foundry skill versions at runtime, so promoting a default version takes effect on the next session. Prompt agents **pin** an immutable skill version in each agent version, so promoting needs a new agent version. The harness is chosen when the agent is created: never switch an existing agent between shapes, create a new one.
+
+Learn: [Use tools and skills with the Microsoft Copilot harness](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness) · [Foundry hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 
 ## Anatomy of an Agent Harness 🧱
 
@@ -118,3 +142,5 @@ GitHub Copilot is an agent/tool surface that either **comes with its own harness
 - [OpenAI: Sandbox agents](https://developers.openai.com/api/docs/guides/agents/sandboxes)
 - [Microsoft Agent Framework: GitHub Copilot Agents](https://learn.microsoft.com/en-us/agent-framework/agents/providers/github-copilot)
 - [GitHub Docs: About GitHub Copilot cloud agent](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent)
+- [Microsoft Learn: Use tools and skills with the Microsoft Copilot harness](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Learn: Foundry hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)

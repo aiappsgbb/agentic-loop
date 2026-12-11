@@ -75,13 +75,13 @@ test('architecture choices include only selected components and the explicit obs
   };
   const architecture = selectedArchitecture(values);
   assert.deepEqual(architecture, [
-    'GitHub Copilot SDK', 'Hosted Agent', 'Foundry Models', 'Foundry IQ', 'Tracing', 'Identity & Access', 'App Insights',
+    'Microsoft Copilot Harness', 'Foundry Agent', 'Foundry Models', 'Foundry IQ', 'Tracing', 'Identity & Access', 'App Insights',
   ]);
-  for (const excluded of ['AI Search', 'Storage', 'Key Vault', 'Evaluations', 'MCP', 'Skills']) {
+  for (const excluded of ['AI Search', 'Storage', 'Key Vault', 'Evaluations', 'MCP', 'Skills', 'Prompt Agent']) {
     assert.ok(!architecture.includes(excluded));
   }
   assert.deepEqual(selectedArchitecture({ ...values, buildingBlocks: ['data'] }), [
-    'GitHub Copilot SDK', 'Hosted Agent', 'Foundry Models', 'Foundry IQ',
+    'Microsoft Copilot Harness', 'Foundry Agent', 'Foundry Models', 'Foundry IQ',
   ]);
   assert.deepEqual(values.buildingBlocks, ['identity', 'observability']);
 });
@@ -232,7 +232,7 @@ test('renamed architecture labels preserve legacy selections and playbook metada
   const result = resolvePlaybookSelections({ capabilities: [], buildingBlocks: [], patterns: [] }, [legacy]);
   assert.deepEqual(result.selections.buildingBlocks, ['toolbox', 'observability', 'app-insights']);
   assert.deepEqual(selectedArchitecture(result.selections), [
-    'GitHub Copilot SDK', 'Hosted Agent', 'Foundry Models', 'MCP', 'Tracing', 'App Insights',
+    'Microsoft Copilot Harness', 'Foundry Agent', 'Foundry Models', 'MCP', 'Tracing', 'App Insights',
   ]);
   assert.equal(ARCHITECTURE_NODES.find(node => node.id === 'ai-gateway')?.weight, 'foundation');
 });
@@ -346,6 +346,31 @@ test('new architecture components contribute scoped guidance in every build mode
       assert.ok(!without.copilotPrompt.includes('using az containerapp up'));
     }
   }
+});
+test('Prompt Agent is an explicit opt-in runtime that switches the build contract to the managed Copilot harness', () => {
+  const guides = [{ slug: 'getting-started', reason: 'Practice the loop' }];
+  const build = (buildingBlocks: string[], ids: string[]) => buildAdvisorPackage({
+    path: 'idea', intent: hr, requirementIds: [],
+    workshopSpec: { ...spec, execution: 'agentic-loop', guides, buildingBlocks, architecture: selectedArchitecture({ capabilities: [], buildingBlocks: ids }) },
+  });
+  const hosted = build([], []);
+  assert.ok(hosted.buildSkills.includes('copilot-sdk'));
+  assert.match(hosted.copilotPrompt, /a Foundry hosted agent with the Responses API/);
+  assert.match(hosted.copilotPrompt, /Prompt Agent is not selected/);
+  assert.ok(!hosted.copilotPrompt.includes('microsoft_copilot_preview'));
+
+  const managed = build(['Prompt Agent'], ['prompt-agent']);
+  assert.deepEqual(managed.runArchitecture, [...SPINE_NODES.map(node => node.label), 'Prompt Agent']);
+  assert.ok(!managed.buildSkills.includes('copilot-sdk'));
+  assert.match(managed.copilotPrompt, /- Prompt Agent: Build the agent as a Foundry prompt agent on the managed Microsoft Copilot harness \(preview\)/);
+  assert.match(managed.copilotPrompt, /harness\.type: microsoft_copilot_preview/);
+  assert.match(managed.copilotPrompt, /Foundry Memory/);
+  assert.match(managed.copilotPrompt, /stop and confirm a hosted agent instead of working around it/);
+  assert.match(managed.copilotPrompt, /Prompt Agent is selected: use the public microsoft-foundry skill for the managed harness workflow; the maintained guides describe hosted-agent implementations/);
+  assert.ok(!managed.copilotPrompt.includes('Prompt Agent is not selected'));
+
+  assert.ok(!newWorkshopDraft().buildingBlocks.includes('prompt-agent'));
+  assert.ok(!normalizeWorkshopSelections({ capabilities: [], buildingBlocks: ['identity'], patterns: ['agent-memory'] }).buildingBlocks.includes('prompt-agent'));
 });
 test('selected architecture survives approval and build hand-off without inferred additions', () => {
   const architecture = selectedArchitecture({ capabilities: [], buildingBlocks: ['toolbox'] });

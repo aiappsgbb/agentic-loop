@@ -1,7 +1,7 @@
-"""GitHub Copilot SDK agent that consumes a Foundry toolbox over MCP.
+"""Microsoft Copilot harness (github-copilot-sdk package) agent that consumes a Foundry toolbox over MCP.
 
 By default the agent bridges the Foundry toolbox MCP endpoint and exposes every
-toolbox tool (MCP servers, web_search, file_search, ...) to the Copilot SDK session,
+toolbox tool (MCP servers, web_search, file_search, ...) to the Copilot harness session,
 and downloads the toolbox's skills from Foundry into a writable temp directory so the
 SDK loads each SKILL.md as instructions. The skills directory is created at runtime and
 is NOT part of the agent source tree, so the repo and image ship without a skills/
@@ -189,11 +189,11 @@ class McpBridge:
 
 
 def _make_copilot_tools(bridge: McpBridge, mcp_tools: list[dict]) -> list[Tool]:
-    """Wrap each toolbox MCP tool as a Copilot SDK Tool that forwards the call through the bridge."""
+    """Wrap each toolbox MCP tool as a Copilot harness Tool that forwards the call through the bridge."""
     tools: list[Tool] = []
     for mcp_tool in mcp_tools:
         mcp_name = mcp_tool["name"]
-        sdk_name = mcp_name.replace(".", "_").replace("-", "_")  # Copilot SDK rejects dots/hyphens
+        sdk_name = mcp_name.replace(".", "_").replace("-", "_")  # github-copilot-sdk rejects dots/hyphens
         desc = mcp_tool.get("description", f"MCP tool: {mcp_name}")
         schema = mcp_tool.get("inputSchema", {"type": "object", "properties": {}})
 
@@ -392,18 +392,18 @@ def configure_otel() -> None:
 
 
 def _copilot_telemetry() -> TelemetryConfig | None:
-    """OTLP config for the Copilot SDK / CLI child process, or None to leave it off.
+    """OTLP config for the Copilot harness / CLI child process, or None to leave it off.
 
     configure_otel() handles the agent's own (in-process) telemetry via Azure Monitor,
-    but the Copilot SDK / CLI emits its gen_ai spans from a separate child process that
+    but the Copilot harness / CLI emits its gen_ai spans from a separate child process that
     can only export over OTLP. Point OTEL_EXPORTER_OTLP_ENDPOINT at an OpenTelemetry
     Collector (running the Azure Monitor exporter) to land those CLI spans in App
     Insights too. Optional — omit it and you still get the in-process telemetry.
-    Install the Python OTel API for the SDK: pip install copilot-sdk[telemetry].
+    Install the Python OTel API for the harness package: pip install copilot-sdk[telemetry].
     """
     endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT")
     if not endpoint:
-        _logger.info("OTEL_EXPORTER_OTLP_ENDPOINT not set; skipping Copilot SDK CLI OTLP export.")
+        _logger.info("OTEL_EXPORTER_OTLP_ENDPOINT not set; skipping Copilot harness CLI OTLP export.")
         return None
     return TelemetryConfig(
         otlp_endpoint=endpoint,
@@ -447,7 +447,7 @@ def _byok_provider() -> tuple[ProviderConfig | None, str | None]:
 
 
 def _session_config(tools: list[Tool]) -> dict:
-    """Copilot SDK session config: toolbox tools + downloaded skills folder + BYOK provider when configured."""
+    """Copilot harness session config: toolbox tools + downloaded skills folder + BYOK provider when configured."""
     _ensure_skills_downloaded()  # download skills before the session loads the skills folder
     config: dict = {
         "system_message": {"content": "You are a helpful assistant."},
@@ -478,7 +478,7 @@ async def main() -> None:
     # In-process telemetry: configure Azure Monitor exporters from the App Insights
     # connection string before anything else runs.
     configure_otel()
-    # Copilot SDK/CLI OpenTelemetry: build the client with a TelemetryConfig so the CLI
+    # Copilot harness/CLI OpenTelemetry: build the client with a TelemetryConfig so the CLI
     # child process also exports its gen_ai spans over OTLP (omit to leave it untraced).
     telemetry = _copilot_telemetry()
 

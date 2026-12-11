@@ -7,7 +7,7 @@ The simplest skill is a folder with a `SKILL.md` file. That file contains YAML f
 There are two useful categories:
 
 - **Build skills** help builders create software and infrastructure.
-- **Run skills** help hosted agents perform business work at runtime.
+- **Run skills** help Foundry agents (hosted or prompt) perform business work at runtime.
 
 ## The cooking recipe analogy 👨‍🍳
 
@@ -74,7 +74,7 @@ work, and **run skills** for the agent's production business behavior.
 | Type | Primary user | What it teaches | Where it lives | Example |
 | --- | --- | --- | --- | --- |
 | **Build skill** | Builder, developer, platform engineer | How to build, test, deploy, or operate a specific technology stack. | Developer environments such as `.github/skills/`, `.code/`, `.claude/`, `.opencode/`, or a local skill/plugin install. | `microsoft-foundry` from [microsoft/skills](https://github.com/microsoft/skills), which guides a coding agent through Foundry services, hosted agents, toolboxes, models, and deployment patterns. |
-| **Run skill** | Hosted business agent | How to perform a business process, follow domain policy, find knowledge, and respond consistently. | Hosted agent runtime, for example a GitHub Copilot SDK agent deployed as a Foundry Hosted Agent and loading skills through Foundry Skills or Toolbox/MCP. | A retail-banking skill that explains how to block a credit card, where to find FAQs, when to escalate, and which customer-verification rules apply. |
+| **Run skill** | Foundry business agent (hosted or prompt) | How to perform a business process, follow domain policy, find knowledge, and respond consistently. | Foundry agent runtime: a hosted agent with the Microsoft Copilot harness downloads skills at runtime from Foundry Skills or Toolbox/MCP; a prompt agent with the Copilot harness (preview) attaches an immutable skill version in the agent's `skills`. | A retail-banking skill that explains how to block a credit card, where to find FAQs, when to escalate, and which customer-verification rules apply. |
 
 In the cooking analogy, **build skills** are recipes for the kitchen builder:
 how to install the oven, wire the mixer, and set up the restaurant workflow.
@@ -88,7 +88,7 @@ or cloud development environments produce correct implementation work.
 
 Use build skills for:
 
-- Azure, Microsoft Foundry, GitHub Copilot SDK, MCP, SDK, IaC, or framework guidance.
+- Azure, Microsoft Foundry, Microsoft Copilot harness, MCP, SDK, IaC, or framework guidance.
 - Repeatable coding, migration, deployment, troubleshooting, and testing patterns.
 - Developer onboarding into a stack that has many product-specific best practices.
 
@@ -114,8 +114,9 @@ Use run skills for:
 
 Run skills should be versioned, reviewed, evaluated, and observed like production
 behavior. In a Microsoft-first architecture, they are good candidates for
-Foundry Skills, attached to a Foundry Toolbox, and consumed by a GitHub Copilot
-SDK agent running as a Foundry Hosted Agent.
+Foundry Skills, attached to a Foundry Toolbox, and consumed by a Microsoft Copilot
+harness agent running as a Foundry hosted agent (downloaded at runtime) or a
+prompt agent (preview; pinned by version).
 
 ## Foundry Skills API 🏗️
 

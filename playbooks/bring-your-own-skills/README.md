@@ -8,7 +8,7 @@ Start with the skills that already work for your team. Install the **Foundry Age
 
 **Use when:** A proven local or GitHub-hosted `SKILL.md` needs enterprise identity, governance, runtime distribution, observability, evals, and repeatable deployment.
 
-**Core tech stack:** GitHub Skills CLI, `foundry-agentic-loop`, GitHub Copilot SDK, Foundry Hosted Agents, Foundry Models, Foundry Skills API
+**Core tech stack:** GitHub Skills CLI, `foundry-agentic-loop`, Microsoft Copilot harness, Foundry Hosted Agents, Foundry Models, Foundry Skills API
 
 The plugin's `foundry-agentic-loop` skill coordinates the build. Project skills are runtime domain instructions installed into `.agents/skills` with GitHub CLI, then published through the Foundry Skills API and consumed by the deployed agent. Do not install the legacy policy skill alongside the plugin for a new build.
 
@@ -32,7 +32,7 @@ The answer is an agentic backbone:
 
 ### What we will build
 
-You will create an application around the skills installed in `.agents/skills/`. The `foundry-agentic-loop` plugin coordinates the build. The selected user skills are published as immutable Foundry skill versions, promoted after evaluation, and downloaded into writable runtime storage for Copilot SDK sessions.
+You will create an application around the skills installed in `.agents/skills/`. The `foundry-agentic-loop` plugin coordinates the build. The selected user skills are published as immutable Foundry skill versions, promoted after evaluation, and downloaded into writable runtime storage for Microsoft Copilot harness sessions.
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,7 @@ flowchart LR
   Download --> SkillDir[Writable runtime skill directory]
   User[Enterprise user] --> Frontend[Chosen application frontend]
   Frontend --> App[Application backend or session API]
-  App --> SDK[GitHub Copilot SDK agentic loop]
+  App --> SDK[Microsoft Copilot harness agentic loop]
   SDK --> Agent[Foundry Hosted Agent]
   Agent --> Models[Foundry Models]
   Agent --> SkillDir
@@ -65,14 +65,18 @@ flowchart LR
 | Build coordination | `foundry-agentic-loop` plugin | Bundles the skill, canvas and SDD workflow. |
 | Project skills | `gh skill install` into `.agents/skills` | Installs the runtime skills, not the build plugin. |
 | Skill lifecycle | Foundry Skills API | Gives versioned, immutable skill snapshots and `default_version` promotion. |
-| Skill injection | Foundry Skills API download into writable runtime storage | Lets Copilot SDK load the governed copy through `skill_directories`. |
-| Agentic loop | GitHub Copilot SDK | Default harness for long-running app loops, streaming, tools, and session integration. |
+| Skill injection | Foundry Skills API download into writable runtime storage | Lets the Copilot harness load the governed copy through `skill_directories`. |
+| Agentic loop | Microsoft Copilot harness (`github-copilot-sdk` package) | Default harness for long-running app loops, streaming, tools, and session integration. |
 | Runtime | Foundry Hosted Agents using Responses by default | Moves the app to a governed runtime with identity, sessions, scaling, and observability. |
 | Model backend | Foundry Models | Keeps model consumption measurable on the Foundry platform. |
 | Frontend | Confirmed during Specify | Matches the application and users the supplied skills support. |
 | Identity | Entra ID + managed identities + `DefaultAzureCredential` | Enables keyless workload access and enterprise authorization. |
 | Observability | OpenTelemetry -> Application Insights + Foundry monitoring | Makes runtime health, SKILL usage, tool calls, and eval outcomes visible. |
 | Infra | `azd init --minimal` + Bicep | Generates only the resources required by the selected application. |
+
+#### Runtime option: prompt agent with the Copilot harness
+
+The Copilot harness can also run as a managed **prompt agent** (**preview**). A prompt agent attaches selected skills natively through top-level `skills`, each pinned to an immutable version stored in the agent version, with no runtime download step and no `skill_directories` configuration. Graduating a skill then means publishing the immutable versions and pinning them in a new agent version, while the hosted path in this playbook downloads the promoted `default_version` at runtime. Use `azd ai agent init --kind prompt --harness microsoft_copilot_preview` when the spec asks for a prompt agent or no code and no container, the project region and model are supported, and preview is acceptable. The hosted path stays the default; never switch an existing agent between shapes, create a new one. See [Use tools and skills with the Microsoft Copilot harness](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness) and the public `microsoft-foundry` skill for the creation workflow.
 
 **Done means:**
 
@@ -257,9 +261,9 @@ Use the foundry-agentic-loop skill in SDD mode to build [describe the applicatio
 
 Use the `foundry-agentic-loop` skill and `foundry-agentic-loop-workflow`. Require spec approval and always pause before `azd up`. Confirm billable changes, run RBAC and placement preflight before creating resources, and stop on BLOCKED or ERROR. Freeze the contract in Specify and prove the minimal hosted integration before parallel work. Keep Azure settings only in `.azure/deployment-plan.md`, respect the `AGENTS.md` mode lock, and preserve evidence, `.agentic-loop/runs/` flight records and `docs/LOOP.md` lessons.
 
-Publish the selected installed user skills directly through the Foundry Skills API; do not build a separate skill-importer service. Create immutable versions, run routing, instruction-adherence, tool-boundary, safety, and scenario-specific evaluations against those exact versions, then promote passing versions to default_version. Before each Copilot SDK session, download the governed versions into writable runtime storage and configure skill_directories to those folders.
+Publish the selected installed user skills directly through the Foundry Skills API; do not build a separate skill-importer service. Create immutable versions, run routing, instruction-adherence, tool-boundary, safety, and scenario-specific evaluations against those exact versions, then promote passing versions to default_version. Before each Copilot harness session, download the governed versions into writable runtime storage and configure skill_directories to those folders.
 
-Build the confirmed frontend and a Foundry Hosted Agent using the GitHub Copilot SDK and Foundry Models. Use managed identity and DefaultAzureCredential. Trace skill name/version, routing, tool calls, instruction adherence, latency, errors, and evaluation lineage. Support pinning and rollback without rebuilding the agent image.
+Build the confirmed frontend and a Foundry hosted agent with the Microsoft Copilot harness and Foundry Models. Use managed identity and DefaultAzureCredential. Trace skill name/version, routing, tool calls, instruction adherence, latency, errors, and evaluation lineage. Support pinning and rollback without rebuilding the agent image.
 ```
 
 > `foundry-agentic-loop-workflow` runs the same four-phase SDD loop as Getting Started. The prompt explicitly invokes `foundry-agentic-loop`; the remaining requirements define skill installation, Foundry publication, runtime injection, evaluation, and promotion.
@@ -274,7 +278,7 @@ Use these recommended answers if Copilot asks clarifying questions:
 | Skill input | One or more project skills installed with `gh skill install`. |
 | Frontend | Select the surface the users need: web app, Teams app, Copilot extension, internal portal, or API. |
 | Runtime | Foundry Hosted Agents using the Responses protocol by default. Add Invocations only for custom payloads or protocol bridging. |
-| Harness | GitHub Copilot SDK by default. Use Microsoft Agent Framework only if orchestration or framework-specific skill providers are required. |
+| Harness | Microsoft Copilot harness by default. Use Microsoft Agent Framework only if orchestration or framework-specific skill providers are required. |
 | Skill consumption | Use Foundry Skills API download/direct injection into the agent project's `skills/` directory. |
 | Publication | Publish selected user skills directly through the Foundry Skills API; no custom importer service. |
 | Authentication | Entra-backed users, managed identities, `DefaultAzureCredential`, and no shared secrets. |
@@ -284,7 +288,7 @@ Use these recommended answers if Copilot asks clarifying questions:
 When the skill finishes, review `docs/spec.md` for these must-have requirements:
 
 - Foundry Skills version creation, download, `default_version` promotion, pinning, and rollback.
-- Foundry Skills API download into writable runtime storage and Copilot SDK `skill_directories` configuration.
+- Foundry Skills API download into writable runtime storage and Copilot harness `skill_directories` configuration.
 - Installed skill selection and source/version lineage.
 - Entra identity, managed identity, RBAC, and no shared secrets.
 - Tool-boundary policy per skill.
@@ -312,7 +316,7 @@ For this playbook, choose:
 Use minimal: azd init --minimal
 ```
 
-Why minimal? This pattern combines GitHub Copilot SDK, Foundry Hosted Agents, Foundry Skills API publication/download, a user-selected frontend, and deploy-readiness checks. No separate ingestion service is required.
+Why minimal? This pattern combines the Microsoft Copilot harness, Foundry Hosted Agents, Foundry Skills API publication/download, a user-selected frontend, and deploy-readiness checks. No separate ingestion service is required.
 
 Use a convention-based environment name unless you have a customer naming standard:
 
@@ -332,7 +336,7 @@ The deployment plan should include:
 | Resource graph | Foundry project, hosted agent, Foundry Models, Foundry Skills API, Application Insights, managed identity, selected frontend, and ACR if needed. |
 | RBAC | Least-privilege roles for Foundry, telemetry, container registry, optional Key Vault, and approved tools. |
 | Skill lifecycle | Validation, packaging, immutable versions, default promotion, production pinning, and rollback. |
-| Consumption | Foundry Skills API download into writable runtime storage before Copilot SDK sessions start. |
+| Consumption | Foundry Skills API download into writable runtime storage before Copilot harness sessions start. |
 | Evals | Routing, instruction adherence, allowed-tool boundaries, safety, regression, and user acceptance. |
 | azd template | `minimal` / `azd init --minimal`. |
 
@@ -391,8 +395,8 @@ The implementation should wire:
 
 1. **Project skills** - uses the skills already installed by `gh skill install`; do not add another ingestion layer.
 2. **Foundry publication** - publishes selected user skills as immutable Foundry skill versions.
-3. **Skill injection** - downloads selected versions to writable runtime storage and configures Copilot SDK `skill_directories`.
-4. **Agentic app** - uses the existing agentic-loop scaffold with GitHub Copilot SDK, Foundry Hosted Agents, and Foundry Models.
+3. **Skill injection** - downloads selected versions to writable runtime storage and configures Copilot harness `skill_directories`.
+4. **Agentic app** - uses the existing agentic-loop scaffold with the Microsoft Copilot harness, Foundry Hosted Agents, and Foundry Models.
 5. **Tool policy** - maps each skill to only the APIs, MCP servers, or connectors it may use.
 6. **Telemetry and evals** - records skill/version, routing, tool calls, errors, latency, tokens, and evaluation results.
 
@@ -433,7 +437,7 @@ Use the Foundry Skills hosted-agent direct-injection pattern:
 2. Select the version to use: follow `default_version` in dev/test or pin a specific version in production.
 3. Download the selected skill content from the Foundry Skills API.
 4. Extract it into a writable temporary runtime directory such as `<temp>/skills/<skill-name>/`; do not assume the hosted-agent image is writable.
-5. Start the Copilot SDK session with that directory in `skill_directories`.
+5. Start the Copilot harness session with that directory in `skill_directories`.
 6. Emit the selected skill name, version, and content hash on the session trace.
 
 Do not design a second skill-discovery surface for this playbook. Use the Foundry Skills API as the system of record, and use download/injection as the deterministic runtime path.
@@ -489,7 +493,7 @@ Skill validation and runtime verification:
 | Foundry publication | Publish an installed user skill. | Foundry skill version has the expected name, body, source version, and content hash. |
 | Invalid front matter | Remove required front matter or use an invalid name. | Import fails with actionable feedback. |
 | Foundry download | Download the selected skill version from the Foundry Skills API. | The package extracts into a writable temporary skill directory. |
-| Hosted-agent injection | Start a Copilot SDK session with `skill_directories`. | Agent follows the downloaded skill without requiring a new scaffold. |
+| Hosted-agent injection | Start a Copilot harness session with `skill_directories`. | Agent follows the downloaded skill without requiring a new scaffold. |
 | Instruction adherence | Run a representative scenario from the selected skill. | Agent follows the skill's constraints and response procedure. |
 | Source lineage | Inspect the created Foundry version. | Metadata identifies the repository, commit, path, and content hash. |
 | Tool boundary | Ask the skill to use an unapproved tool. | Agent refuses or selects an approved alternative. |

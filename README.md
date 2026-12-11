@@ -44,14 +44,16 @@ The result is a simpler path from **idea → pilot → production**, with enterp
 Agentic Loop brings together:
 
 - **GitHub Copilot** to specify, plan, implement, verify, and deploy the solution.
-- **GitHub Copilot SDK** as the execution harness for agents using runtime skills.
+- **Microsoft Copilot harness** as the execution harness for agents using runtime skills.
 - **SKILLs** as reusable specialization packages for domain knowledge, instructions, tools, and workflows.
-- **Microsoft Foundry Hosted Agents** as the governed runtime for secure and scalable execution.
+- **Microsoft Foundry agents** (hosted agents by default) as the governed runtime for secure and scalable execution.
 - **Foundry Models** as the intelligence layer, connected to evaluation, optimization, and measurable consumption.
 - **Foundry Skills and Toolboxes** to distribute versioned behavior, tools, and grounding without rebuilding the agent.
 - **Azure** for identity, networking, data, integration, observability, governance, and deployment.
 
-Agents run on Microsoft Foundry with a governed toolbox MCP endpoint. The new build plugin uses GitHub Copilot SDK for agents with runtime skills and Microsoft Agent Framework for basic agents and explicit workflows. A workflow that also needs skills requires clarification; keep one framework per agent.
+Agents run on Microsoft Foundry with a governed toolbox MCP endpoint. The new build plugin uses the Microsoft Copilot harness (`github-copilot-sdk` package) for agents with runtime skills and Microsoft Agent Framework for basic agents and explicit workflows. A workflow that also needs skills requires clarification; keep one framework per agent.
+
+The [Microsoft Copilot harness](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness) runs in two Foundry agent shapes. The default is a **hosted agent with the Copilot harness** (code-based; GA runtime with BYOK, runtime Foundry Skills download and the toolbox MCP bridge). Choose a **prompt agent with the Copilot harness** (managed, preview; no agent code or container) when the spec asks for it, or when the behavior fits instructions, skills, toolbox tools and harness tools in a supported region and preview is acceptable for the pilot. Stay hosted (or use Microsoft Agent Framework) for custom code or orchestration, custom protocols or real-time audio, BYOK, Foundry Memory or GA-only commitments. Never switch an existing agent between shapes silently.
 
 ## How the loop works
 
@@ -75,7 +77,7 @@ The deployed solution then enters an outer production loop: observe, evaluate, l
 
 The workshop recomposes the existing Agentic Launchpad. Old playbook/scenario routes and the home `#prompt` anchor remain usable. The library separates practice exercises, capability guides, delivery workflows, operations and shared infrastructure. A playbook is reusable guidance, not prerequisite homework.
 
-**Select the architecture together.** The workshop reuses the reference map as a selector: GitHub Copilot SDK, Hosted Agent and Foundry Models are fixed core components. Foundry Models offers **Auto**, **Model Router**, **GPT-6.1 Sol**, **GPT-6 Luna**, or **Claude Sonnet 5.5**. Auto delegates model selection to Copilot during the build; Model Router routes model requests at runtime. Availability and quota still need validation in the chosen Foundry project. Microsoft IQ includes selectable **WebIQ**; Skills + Tools exposes **MCP** (the existing governed Foundry toolbox integration). **Optimize** contains Tracing, Evaluations, Agent Optimizer and Agent Insights. Azure Foundation contains AI Gateway, Azure Container Apps, Identity & Access, App Insights and Private Networking. Tracing includes and locks App Insights. **Azure Container Apps starts selected for frontend/backend hosting but can be removed**; the agent remains hosted in Foundry. Selected components include matching build guidance; deselected hosting must not be silently restored by plugin or guide defaults.
+**Select the architecture together.** The workshop reuses the reference map as a selector: Microsoft Copilot Harness, Foundry Agent and Foundry Models are fixed core components; the Foundry Agent is a hosted agent by default, and an optional **Prompt Agent** building block (preview, off by default) explicitly switches the runtime to a managed prompt agent with the Copilot harness. Foundry Models offers **Auto**, **Model Router**, **GPT-6.1 Sol**, **GPT-6 Luna**, or **Claude Sonnet 5.5**. Auto delegates model selection to Copilot during the build; Model Router routes model requests at runtime. Availability and quota still need validation in the chosen Foundry project. Microsoft IQ includes selectable **WebIQ**; Skills + Tools exposes **MCP** (the existing governed Foundry toolbox integration). **Optimize** contains Tracing, Evaluations, Agent Optimizer and Agent Insights. Azure Foundation contains AI Gateway, Azure Container Apps, Identity & Access, App Insights and Private Networking. Tracing includes and locks App Insights. **Azure Container Apps starts selected for frontend/backend hosting but can be removed**; the agent still runs in Foundry. Selected components include matching build guidance; deselected hosting must not be silently restored by plugin or guide defaults.
 
 All playbooks embed the same [shared setup](playbooks/SETUP.md), including the Foundry Agentic Loop plugin, the separately checked `microsoft-foundry` companion skill, execution-environment authentication and two setup screenshots. Scenario-specific prerequisites remain separate.
 
@@ -87,9 +89,9 @@ The former Kratos reference demo and persona import flow have been retired. Its 
 
 ## Use the hosted portal
 
-Open the [production Agentic Loop portal](https://aka.ms/agentic-loop) and select **Start a technical workshop**. No repository clone, package installation or local development server is required. Preparation, guide matching, scope review and prompt assembly run entirely in your browser. There is no local AI companion, SDK runtime, analysis endpoint or Copilot sign-in requirement to prepare a workshop.
+Open the [production Agentic Loop portal](https://aka.ms/agentic-loop) and select **Start a technical workshop**. No repository clone, package installation or local development server is required. Preparation, guide matching, scope review and prompt assembly run entirely in your browser. There is no local AI companion, Copilot harness runtime, analysis endpoint or Copilot sign-in requirement to prepare a workshop.
 
-See [the workshop specification](docs/spec.md#47-client-side-customer-workshop-preparation) and [the workshop facilitator guide](docs/workshop-guide.md). The [original implementation plan](docs/customer-workshop-plan.md) is historical; its SDK preparation requirements have been superseded.
+See [the workshop specification](docs/spec.md#47-client-side-customer-workshop-preparation) and [the workshop facilitator guide](docs/workshop-guide.md). The [original implementation plan](docs/customer-workshop-plan.md) is historical; its Copilot harness preparation requirements have been superseded.
 
 New customer workshops start with one of three randomly selected, editable sample briefs. Scenario links retain their own context. Workshop drafts are held only in browser memory. Navigation preserves them; refreshing starts a new sample draft. Preparation does not transmit customer text to a service or put it in browser storage. Copying the prompt is explicit; submitting it to Copilot happens separately in your project.
 
@@ -133,14 +135,15 @@ Both modes need Azure authentication, resource and role-assignment permissions, 
 ## Guiding outcomes
 
 1. **Pilot to production, repeatably.** Every artifact should shorten the path to a governed, observable, evaluated production agent.
-2. **Microsoft Foundry adoption.** Hosted agents, models, skills, tools, evaluation, and observability form one coherent production platform.
+2. **Microsoft Foundry adoption.** Foundry agents, models, skills, tools, evaluation, and observability form one coherent production platform.
 3. **Reusable field execution.** Customer learning becomes reusable scenarios, playbooks, skills, reference implementations, and improvements to the loop.
 
 ## Sources
 
 - [Skills support in Microsoft Foundry Agents](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/skills)
 - [Microsoft Foundry Agent Service overview](https://learn.microsoft.com/azure/foundry/agents/overview)
-- [GitHub Copilot SDK](https://github.com/github/copilot-sdk)
+- [Use tools and skills with the Microsoft Copilot harness](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [GitHub Copilot SDK](https://github.com/github/copilot-sdk) (the `github-copilot-sdk` package behind the harness)
 - [Azure Developer CLI](https://learn.microsoft.com/azure/developer/azure-developer-cli/)
 
 ## License

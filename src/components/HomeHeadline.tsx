@@ -26,7 +26,7 @@ export default function HomeHeadline() {
           <span className="hero-statement-kicker">Solution</span>
           <h2>Standardize the path from idea to pilot to production.</h2>
           <p>
-            Agentic Loop combines GitHub Copilot SDK for execution, SKILLs for specialization,
+            Agentic Loop combines the Microsoft Copilot harness for execution, SKILLs for specialization,
             and Microsoft Foundry for governed runtime, models, evals, and measurable scale.
           </p>
         </div>

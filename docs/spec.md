@@ -6,7 +6,7 @@
 
 **Agentic Loop Portal** is a React + Vite advisory web portal that makes the path from agent pilot to production explicit. Its two customer actions are **Start a technical workshop** and **Show an industry demo**. Production Launchpad and Scenario Advisor support the shared playbook-driven Build + Run flow: collect requirements, recommend SKILLs and tools, select the right Microsoft Foundry/Azure architecture, and produce a GitHub Copilot-led package that can be implemented and deployed with `azd up`.
 
-The portal remains a static client-side experience. Workshop preparation MUST NOT use a local AI companion, GitHub Copilot SDK runtime, model calls or analysis backend. The immediate product goal is to make the decision model, advisor flow, playbook reuse, SKILL source, and deployment hand-off unambiguous.
+The portal remains a static client-side experience. Workshop preparation MUST NOT use a local AI companion, Microsoft Copilot harness runtime, model calls or analysis backend. The immediate product goal is to make the decision model, advisor flow, playbook reuse, SKILL source, and deployment hand-off unambiguous.
 
 ## 2. Goals & Non-Goals
 
@@ -17,12 +17,12 @@ The portal remains a static client-side experience. Workshop preparation MUST NO
 - Provide an advisor-type flow where users can tick requirements such as evals, voice, private networking, observability, grounding, identity, AI Gateway, storage, or M365 integration.
 - Convert advisor selections into a GitHub Copilot-led build package: recommended SKILLs, tools, run architecture, generated implementation prompt, and deployment guidance ending in `azd up`.
 - Source build SKILL recommendations from `aiappsgbb/agentic-loop` at `.github/skills` on `main`.
-- Keep Foundry and Azure recommendations grounded in the Build / Run / Scale model: GitHub Copilot SDK + SKILLs for build, Microsoft Foundry Hosted Agents + Foundry Models + Azure services for run.
+- Keep Foundry and Azure recommendations grounded in the Build / Run / Scale model: Microsoft Copilot harness + SKILLs for build, Microsoft Foundry agents (hosted agent with the Copilot harness by default; prompt agent as an explicit preview option) + Foundry Models + Azure services for run.
 - Preserve the existing Scenarios, Playbooks, Skills catalog, Concepts and Platform surfaces while making their roles clearer.
 
 **Non-Goals**
 
-- No AI inference, Copilot SDK execution, local companion service or authentication is used for workshop preparation.
+- No AI inference, Microsoft Copilot harness execution, local companion service or authentication is used for workshop preparation.
 - No automatic repository creation, GitHub commit, or live `azd up` execution from the browser.
 - No user accounts, payments, persistence, or CMS.
 - No custom enterprise private networking deployment is created by the portal; private networking is an advisor requirement that changes recommendations and generated package instructions.
@@ -36,7 +36,7 @@ The portal remains a static client-side experience. Workshop preparation MUST NO
 | Business stakeholder | Wants a proof point before funding build work. | Explores available industry demos through Scenarios. |
 | AI engineer | Has a concrete agentic solution idea and wants build guidance. | Uses Production Launchpad, selects requirements, and receives a playbook-backed Copilot package with SKILLs, tools, architecture, and `azd up` deployment path. |
 | Industry solution lead | Wants to start from a proven industry pattern. | Uses Scenario Advisor, selects a predefined scenario, customizes requirements, and receives the same package shape as Production Launchpad. |
-| Enterprise architect | Needs run architecture recommendations. | Sees why Hosted Agents, Foundry Models, AI Gateway, observability, identity, private networking, storage, and M365/Fabric integrations are recommended. |
+| Enterprise architect | Needs run architecture recommendations. | Sees why Foundry agents (hosted by default), Foundry Models, AI Gateway, observability, identity, private networking, storage, and M365/Fabric integrations are recommended. |
 | Field seller / GBB | Needs repeatable customer motion. | Can show an industry example, then prepare a customer workshop with a package mapping to build SKILLs and deployable Azure/Foundry architecture. |
 
 ## 4. Experience Model
@@ -60,7 +60,7 @@ Production Launchpad is for users with a concrete idea who need to move from ide
 
 - Build SKILLs from `aiappsgbb/agentic-loop/.github/skills`.
 - Required tools such as MCP servers, function tools, code interpreter, web search, Azure AI Search, storage, or M365 connectors.
-- Run architecture such as Foundry Hosted Agents, Foundry Models, AI Gateway, Application Insights / OpenTelemetry, Key Vault, Entra ID, private networking, Azure Container Apps, Azure Storage, or Cosmos DB.
+- Run architecture such as Foundry agents (hosted agent by default, optional prompt agent), Foundry Models, AI Gateway, Application Insights / OpenTelemetry, Key Vault, Entra ID, private networking, Azure Container Apps, Azure Storage, or Cosmos DB.
 - Playbooks that explain how to implement the selected capabilities.
 - A Copilot prompt/package that can drive GHCP implementation and an `azd up` deployment.
 
@@ -103,7 +103,7 @@ Paths 2 and 3 MUST use playbooks in the same way:
 
 Every playbook selected by the advisor MUST declare the existing upstream SKILLs it expects GitHub Copilot to use for:
 
-- **Build** — authoring agent code, tools, APIs, models, schemas, MCP servers, voice flows, grounding, or Copilot SDK loops.
+- **Build** — authoring agent code, tools, APIs, models, schemas, MCP servers, voice flows, grounding, or Copilot harness loops.
 - **Deployment** — creating or validating `azd`, Bicep, containerization, security, observability, and compliance assets needed to run the solution.
 
 Deployment SKILLs are part of the playbook contract, not an afterthought. The default deployment SKILL set SHOULD include `aigbb-azd-compliance`, `bicep-azd-patterns`, `containerization`, `aigbb-azure-security`, and `aigbb-observability` whenever the generated package includes Azure deployment guidance.
@@ -113,9 +113,10 @@ Deployment SKILLs are part of the playbook contract, not an afterthought. The de
 This current workshop contract supersedes earlier local-companion and AI-proposal requirements in the historical customer-workshop plan.
 
 - `/workshop`, scenario seeds, guide links and the home workshop entry MUST share the same client-side preparation flow.
-- Fresh sessions provide an editable sample brief. Technical requirements use the shared reference architecture map with GitHub Copilot SDK, Hosted Agent and Foundry Models fixed as required backbone components; the `frontier-models` capability MUST remain selected. Foundry Models MUST offer Auto (default), GPT-6.1 Sol, GPT-6 Luna and Claude Sonnet 5.5. Auto delegates model selection to Copilot during the build, with project availability/quota validation; explicit choices MUST NOT be silently substituted.
+- Fresh sessions provide an editable sample brief. Technical requirements use the shared reference architecture map with Microsoft Copilot Harness, Foundry Agent and Foundry Models fixed as required backbone components (the Foundry Agent is a hosted agent unless the optional Prompt Agent building block is selected); the `frontier-models` capability MUST remain selected. Foundry Models MUST offer Auto (default), GPT-6.1 Sol, GPT-6 Luna and Claude Sonnet 5.5. Auto delegates model selection to Copilot during the build, with project availability/quota validation; explicit choices MUST NOT be silently substituted.
 - Optional platform/foundation components MUST be directly selectable, with explicit Included/Not included states, separate documentation links, native keyboard controls and a stable layout. Platform columns are Microsoft IQ (Foundry IQ, Work IQ, Fabric IQ, WebIQ), Skills + Tools (Skills, MCP) and Optimize (Tracing, Evaluations, Agent Optimizer, Agent Insights). MCP renames the existing Toolbox component without replacing its governed Foundry toolbox implementation. Tracing renames Observability while retaining its App Insights dependency. Azure Foundation contains AI Gateway, Azure Container Apps, Identity & Access, App Insights and Private Networking, without separate Key Vault, AI Search, Data Persistence or Storage options. Preserve existing selection IDs, legacy playbook labels and draft compatibility.
-- Azure Container Apps MUST start selected for frontend/backend hosting in fresh workshop drafts but remain removable, not a required backbone component. Deselection MUST survive navigation, guide inclusion/removal and prompt generation. Copilot MUST confirm alternative app hosting before deployment rather than silently restoring ACA from defaults. Hosted agents remain on Foundry.
+- Azure Container Apps MUST start selected for frontend/backend hosting in fresh workshop drafts but remain removable, not a required backbone component. Deselection MUST survive navigation, guide inclusion/removal and prompt generation. Copilot MUST confirm alternative app hosting before deployment rather than silently restoring ACA from defaults. Foundry agents (hosted or prompt) remain on Foundry.
+- Prompt Agent MUST be an optional, explicit building block (preview, default off) that switches the runtime to a prompt agent with the Microsoft Copilot harness; see FR-027 and section 11.1. It is not a required backbone component, and the backbone's three core components and default optional counts are unchanged.
 - WebIQ, Agent Optimizer and Agent Insights MUST be optional explicit selections with matching scope and build-prompt guidance. Validate service access and current supported configuration; preserve source/provenance handling, safe telemetry, test-tool isolation, cost review and approval before scans, optimization runs or applying changes. A selection does not execute a service operation.
 - Model capabilities and Agent capabilities remain checkbox selectors below the map. Model capabilities covers image generation, text to speech, speech to text and real-time conversations, not Forms Recognition. Support MUST be validated during the build and may use dedicated image/speech models. Agent capabilities starts with Human-in-the-Loop, followed by Domain-Specific Agents, Knowledge Grounding and Multi-Agent Orchestration; Workflow Automation is not offered.
 - Map state MUST use explicit capability/building-block selections, sample/scenario defaults, and requirements of explicitly included playbooks. Suggested playbooks MUST remain unselected until included; matching a guide or editing the brief MUST NOT select components. Playbook requirements MUST use the same capability/building-block catalogue as workshop controls, be selected and locked while required, and name their source playbooks. Removing one playbook MUST retain shared requirements and independent user choices. Derived requirements MUST NOT feed guide recommendation matching. Knowledge Grounding and Foundry IQ MUST share one canonical selection; Domain-Specific Agents and Skills MUST share another. Tracing MUST include and lock App Insights while selected; automatic inclusion MUST NOT become an independent persisted choice. There is no architecture inference, generalized dependency engine or free-form diagram editor.
@@ -137,7 +138,7 @@ This current workshop contract supersedes earlier local-companion and AI-proposa
 - Build prompts MUST invoke `foundry-agentic-loop` and require read-only RBAC/placement preflight before creating resources, stopping on BLOCKED/ERROR. If a bundled component is missing, Copilot asks before reinstalling the plugin. It never installs extensions from a URL or edits Copilot settings. Re-enable disabled extensions in your extension settings and continue in a new session. Without the canvas, continue in Chat; without the workflow, SDD cannot start. Switching to Rapid requires confirmation and an existing Foundry project. Confirm billable changes. Freeze the implementation contract and prove hosted integration before expanding parallel work. Each SDD phase requires independent fresh-context review, evidence gates and bounded fix rounds, gated spec approval and separate approval before `azd up`. Portal scope confirmation is not deployment approval.
 - Respect the root `AGENTS.md` mode lock; switching requires confirmation. Azure settings belong only in `.azure/deployment-plan.md`. Preserve SDD flight records in `.agentic-loop/runs/`, journaled resume and verified lessons in `docs/LOOP.md`. Improve mode proposes measured, approval-required changes and never weakens gates.
 - Explain the bundled build skill as distinct from customer-agent run skills. Link to it and the reference architecture; preserve conditional defaults and scope-driven service selection rather than deploying every architecture box. The portal cannot verify or claim external skill invocation.
-- Preparation MUST work identically on local Vite and static hosting without a companion, API proxy, Copilot sign-in or Azure access. No workshop-preparation SDK package or server is shipped.
+- Preparation MUST work identically on local Vite and static hosting without a companion, API proxy, Copilot sign-in or Azure access. No workshop-preparation Copilot harness (SDK) package or server is shipped.
 - Drafts remain in browser memory, survive navigation and reset on refresh. Preparation MUST NOT transmit customer text to a service or save it in browser storage.
 - Build execution is separate: the user copies the Markdown prompt into GitHub Copilot App in their own project. Threadlight remains an explicit alternate delivery workflow and MUST NOT silently become SDD. Existing legacy skill routes remain supported, but new builds MUST NOT fall back to `/spec2cloud` or its policy skill. Skill metadata, playbook build-skill IDs and the reference catalog MUST agree on the new plugin.
 
@@ -158,7 +159,7 @@ This current workshop contract supersedes earlier local-companion and AI-proposa
 | FR-011 | The advisor MUST distinguish Build SKILLs from Run architecture components. Build SKILLs drive Copilot implementation; Run components describe Foundry/Azure deployment architecture. | Must |
 | FR-012 | The generated package MUST include a Copilot-ready prompt that instructs GHCP to build the selected solution using the selected SKILLs and playbooks. | Must |
 | FR-013 | The generated package MUST include deployment instructions that end with `azd up` as the canonical local-to-Azure deployment command. | Must |
-| FR-014 | The generated package MUST include an architecture recommendation section covering Hosted Agents, Foundry Models, AI Gateway, observability, identity, networking, and storage/data only when selected or implied. | Must |
+| FR-014 | The generated package MUST include an architecture recommendation section covering the Foundry agent runtime (hosted agent or prompt agent), Foundry Models, AI Gateway, observability, identity, networking, and storage/data only when selected or implied. | Must |
 | FR-015 | Scenario pages MUST preserve the existing Build / Run / Scale playbook view while adding an advisor entry point that pre-fills Path 3. | Must |
 | FR-016 | Playbook pages MUST remain reusable technique pages and MUST be linkable from both Production Launchpad and Scenario Advisor outputs. | Must |
 | FR-017 | The portal MUST define Scenarios as vertical outcomes and Playbooks as horizontal implementation techniques. Playbooks MUST support Production Launchpad and Scenario Advisor outputs, not appear as a fourth top-level path. | Must |
@@ -167,10 +168,11 @@ This current workshop contract supersedes earlier local-companion and AI-proposa
 | FR-020 | The Skills catalog MUST identify which entries are upstream build SKILLs, deployment SKILLs, local portal concepts, and run architecture capabilities. | Should |
 | FR-021 | The package output MUST be copyable in sections: Copilot prompt, selected SKILLs, selected playbooks, architecture checklist, and deployment command. | Must |
 | FR-022 | The advisor MUST be deterministic for the same selections unless the user edits the idea or scenario. | Should |
-| FR-023 | All workshop preparation and advisor output MUST be generated client-side from curated mappings in this repo. No companion service, AI analysis endpoint or Copilot SDK runtime is used for preparation. | Must |
+| FR-023 | All workshop preparation and advisor output MUST be generated client-side from curated mappings in this repo. No companion service, AI analysis endpoint or Microsoft Copilot harness runtime is used for preparation. | Must |
 | FR-024 | The Concepts and Platform pages MUST remain the explanatory layer behind advisor recommendations. | Must |
 | FR-025 | The sidebar MUST continue to group surfaces by intent: Start here, Build, and Learn. | Must |
 | FR-026 | `npm run build` MUST succeed with TypeScript strict mode. | Must |
+| FR-027 | The architecture selector SHOULD offer an explicit, optional **Prompt Agent** runtime building block (preview, not selected by default). When selected, the generated prompt MUST instruct the build to create a managed prompt agent with the Microsoft Copilot harness (`kind: prompt`, `harness.type: microsoft_copilot_preview`) instead of hosted-agent code, and drop the `copilot-sdk` build skill. The portal and generated prompt MUST NOT switch the runtime shape silently; choosing or changing it requires an explicit selection and invalidates scope confirmation. | Should |
 
 ## 6. Advisor Requirement Mapping
 
@@ -216,7 +218,7 @@ The current upstream SKILL inventory includes:
 | `azure-storage-blob-py` | Add Blob Storage upload/download/listing patterns. |
 | `bicep-azd-patterns` | **Deployment SKILL**: generate AVM-backed Bicep and `azd` infrastructure patterns. |
 | `containerization` | **Deployment SKILL**: add Dockerfile and Azure Container Apps container build patterns. |
-| `copilot-sdk` | Build GitHub Copilot SDK integrations, long tool loops, BYOK, tools, hooks, and MCP integration. |
+| `copilot-sdk` | Build Microsoft Copilot harness integrations (Copilot harness build skill; `github-copilot-sdk` package), long tool loops, BYOK, tools, hooks, and MCP integration for hosted agents. |
 | `create-playbook-page` | Render playbook README content as guided pages. |
 | `fastapi-router-py` | Build FastAPI routers and API endpoints. |
 | `hosted-agents-v2-py` | Build container-based Foundry hosted agents. |
@@ -280,9 +282,10 @@ The portal does not provision Azure resources itself. Generated packages SHOULD 
 
 | Service / Component | Recommend when | Notes |
 | --- | --- | --- |
-| Microsoft Foundry Hosted Agents | Any production agentic workflow | Default run target for agents. |
+| Microsoft Foundry hosted agents | Any production agentic workflow | Default run target for agents: a hosted agent with the Microsoft Copilot harness. |
+| Microsoft Foundry prompt agent with the Copilot harness (preview) | The spec asks for a prompt agent / managed harness, or the Run-side selection rule below fits | Optional managed runtime; Foundry operates the harness, no agent code or container. Selected explicitly via the Prompt Agent building block. |
 | Foundry Models | Any model-backed workflow | Use Foundry-hosted models and evaluation hooks. |
-| GitHub Copilot SDK | Long tool loops, Copilot-led build orchestration, custom tools | Build-side execution harness. |
+| Microsoft Copilot harness | Long tool loops, Copilot-led build orchestration, custom tools | Execution harness for agents (`github-copilot-sdk` package in hosted agents; operated by Foundry in prompt agents). |
 | Azure API Management as AI Gateway | AI Gateway, rate limiting, semantic cache, model governance | Centralize policies and model routing. |
 | Application Insights + OpenTelemetry | Observability, evals, production readiness | Required for production recommendations. |
 | Entra ID + managed identity + RBAC | Any Azure integration | Default security model. |
@@ -294,6 +297,14 @@ The portal does not provision Azure resources itself. Generated packages SHOULD 
 | Private endpoints / VNet integration | Private networking selected | Advisory until implementation plan scopes exact resources. |
 | M365 / Graph / Work IQ connectors | M365 integration selected | Requires Entra permissions and governance. |
 
+### 11.1 Agent runtime selection (Microsoft Copilot harness)
+
+The [Microsoft Copilot harness](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness) runs in two Foundry agent shapes. Generated packages MUST apply this rule and name the chosen shape:
+
+- **Default: hosted agent with the Copilot harness** (GA runtime, BYOK, runtime Foundry Skills download, toolbox MCP bridge, full in-process OpenTelemetry). Hosted agents download Foundry skill versions at runtime, so promoting `default_version` takes effect on the next session.
+- **Prompt agent with the Copilot harness (preview)** — managed, `kind: prompt` + `harness.type: microsoft_copilot_preview`, no agent code, container or hosted-agent protocol — when the spec asks for a prompt agent, a managed harness or "no code, no container", **or** the behavior fits instructions + skills + toolbox/declared tools + harness tools, the project region and model are supported, and preview is acceptable for the pilot. Prompt agents pin an immutable skill version in each agent version, so promoting a skill requires a new agent version. Observability uses Foundry tracing of the managed run instead of in-process OpenTelemetry, still correlated to the app's Application Insights.
+- **Stay hosted (or use Microsoft Agent Framework)** when the agent needs custom code, orchestration, middleware or dependencies, a Microsoft Agent Framework graph/workflow, custom protocols or WebSocket/real-time audio, BYOK/BYOM, Foundry Memory, an unsupported region or model, the project-level Responses endpoint, or GA-only production commitments. Voice, multi-agent A2A orchestrators and custom-protocol agents are hosted.
+- **Never switch an existing agent between shapes silently.** The harness is chosen when the agent is created; create a new agent and confirm the scope change instead.
 ## 12. Data Model
 
 No persisted data is required for the portal.

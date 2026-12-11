@@ -41,7 +41,7 @@ const CORE_IDEAS = [
 ];
 
 const BUILD_USES = [
-  'Azure, Microsoft Foundry, GitHub Copilot SDK, MCP, SDK, IaC, or framework guidance.',
+  'Azure, Microsoft Foundry, Microsoft Copilot harness, MCP, SDK, IaC, or framework guidance.',
   'Repeatable coding, migration, deployment, troubleshooting, and testing patterns.',
   'Developer onboarding into a stack with many product-specific best practices.',
 ];
@@ -175,13 +175,13 @@ export default function Skills() {
               <div className="split-card-icon"><Landmark size={22} /></div>
               <div>
                 <span className="skill-phase-badge run">Run skill</span>
-                <h3>Help hosted agents do business work</h3>
+                <h3>Help Foundry agents do business work</h3>
               </div>
             </div>
             <p className="split-card-teach">How to perform a business process, follow domain policy, find knowledge, and respond consistently.</p>
             <dl className="split-meta">
-              <div><dt>Primary user</dt><dd>Hosted business agent</dd></div>
-              <div><dt>Where it lives</dt><dd>Hosted agent runtime — e.g. a GitHub Copilot SDK agent deployed as a Foundry Hosted Agent loading skills via Foundry Skills or Toolbox/MCP</dd></div>
+              <div><dt>Primary user</dt><dd>Foundry business agent (hosted or prompt)</dd></div>
+              <div><dt>Where it lives</dt><dd>Foundry agent runtime — a hosted agent with the Microsoft Copilot harness downloads skills at runtime from Foundry Skills or Toolbox/MCP; a prompt agent with the Copilot harness (preview) attaches an immutable skill version in the agent&apos;s <code>skills</code></dd></div>
               <div><dt>Example</dt><dd>A retail-banking skill: how to block a credit card, where FAQs live, when to escalate, and which customer-verification rules apply</dd></div>
             </dl>
             <div className="split-uses">

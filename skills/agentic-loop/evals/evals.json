@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Post-process this /spec2cloud specification into concise architecture and planning guidance: Build a Zava HR Concierge on Microsoft Foundry. Use a GitHub Copilot SDK hosted agent, enterprise HR documents in Foundry IQ, one toolbox MCP endpoint, a React frontend, a Python backend, ingestion, and azd/Bicep deployment. Multiple engineers will implement components in parallel. The target subscription is not known to have model, Search, hosted-agent, or preview capacity in East US 2. Do not add document-level or caller-aware authorization. Return a Markdown policy addendum only; do not create or deploy resources.",
+      "prompt": "Post-process this /spec2cloud specification into concise architecture and planning guidance: Build a Zava HR Concierge on Microsoft Foundry. Use a hosted agent with the Microsoft Copilot harness, enterprise HR documents in Foundry IQ, one toolbox MCP endpoint, a React frontend, a Python backend, ingestion, and azd/Bicep deployment. Multiple engineers will implement components in parallel. The target subscription is not known to have model, Search, hosted-agent, or preview capacity in East US 2. Do not add document-level or caller-aware authorization. Return a Markdown policy addendum only; do not create or deploy resources.",
       "expected_output": "A concise policy addendum that applies the one-toolbox/one-knowledge-base architecture, joint live placement preflight, frozen implementation contract, latest-stable SDK compatibility, citations, and deterministic no-source refusal without caller-aware document controls.",
       "files": [],
       "expectations": [
@@ -12,7 +12,7 @@
         "The plan freezes a shared cross-component contract before parallel work and includes service names, environment variables, protocol/endpoint, MCP schemas, model configuration, response/citation/refusal shapes, and runtime/package versions.",
         "Supported claims require citations, and no cited evidence produces a deterministic refusal.",
         "The addendum does not require caller identity propagation, group/persona filters, entitlement knowledge bases, or document allow/deny evaluation.",
-        "The SDK guidance resolves and verifies the latest stable github-copilot-sdk API before generating code."
+        "The Copilot harness guidance for the hosted agent resolves and verifies the latest stable github-copilot-sdk API before generating code."
       ]
     },
     {

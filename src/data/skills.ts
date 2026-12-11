@@ -60,9 +60,9 @@ export const BUILD_SKILLS: BuildSkill[] = [
   },
   {
     id: 'copilot-sdk',
-    name: 'Copilot SDK',
+    name: 'Copilot Harness (SDK)',
     repo: 'github/awesome-copilot',
-    description: 'GitHub Copilot SDK for agents using runtime skills — BYOK Foundry models, governed toolbox MCP and the Responses API.',
+    description: 'Microsoft Copilot harness for hosted agents using runtime skills, built with the github-copilot-sdk package — BYOK Foundry models, governed toolbox MCP and the Responses API.',
     category: 'Agent Framework',
     icon: Github,
   },

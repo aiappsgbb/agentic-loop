@@ -8,7 +8,7 @@ This playbook builds **ResolveRight**, a fictional customer-support agent for Co
 
 **Use when:** You need to catch regressions in production and close the improvement loop automatically.
 
-**Core tech stack:** Copilot SDK, Foundry Hosted Agents, Foundry Skills API, Foundry Evaluations, Application Insights
+**Core tech stack:** Microsoft Copilot harness, Foundry Hosted Agents, Foundry Skills API, Foundry Evaluations, Application Insights
 
 The agent consumes a `support-resolution` skill containing issue classification, evidence requirements, response structure, escalation rules, and tool boundaries. Every evaluation result is tied to an immutable Foundry skill version so the team can promote, compare, or roll back the behavior that produced each score.
 
@@ -22,7 +22,7 @@ The playbook is organized in three chapters:
 
 ### What we will build
 
-A retail support chat backed by synthetic orders, return policies, warranty rules, and resolved tickets. The Copilot SDK agent downloads the promoted `support-resolution` skill at runtime and emits OpenTelemetry traces containing its version. Traces are curated into a regression dataset, scored with Foundry Evaluations, and regressions open a human-reviewed PR with the proposed skill or agent change and before/after results.
+A retail support chat backed by synthetic orders, return policies, warranty rules, and resolved tickets. The Microsoft Copilot harness agent downloads the promoted `support-resolution` skill at runtime and emits OpenTelemetry traces containing its version. Traces are curated into a regression dataset, scored with Foundry Evaluations, and regressions open a human-reviewed PR with the proposed skill or agent change and before/after results.
 
 ```mermaid
 flowchart LR
@@ -46,13 +46,17 @@ flowchart LR
 |---|---|---|
 | Frontend | React + Vite on Azure Container Apps | Surface to generate real turns and traces. |
 | Backend API | Python + FastAPI on Azure Container Apps | Hosts the agent session and trace export. |
-| Agent | Copilot SDK hosted in Microsoft Foundry | Governed runtime with per-turn tracing. |
+| Agent | Copilot harness hosted agent in Microsoft Foundry | Governed runtime with per-turn tracing. |
 | Runtime skill | Foundry Skills API | Versions and distributes `support-resolution`; provides evaluation lineage. |
 | Model | Foundry Models | Keeps model usage and capacity on the Foundry platform. |
 | Evaluation | Foundry Evaluations (offline + scheduled) | Scores groundedness, quality, safety, and regressions. |
 | Trace store | OpenTelemetry → Application Insights | Source of truth for production behavior and regression mining. |
 | Improvement loop | Copilot-authored PRs | Proposes fixes with evidence, gated by human review. |
 | Infra | `azd` + Bicep (Azure Verified Modules) | Reproducible provisioning with keyless identity. |
+
+#### Runtime option: prompt agent with the Copilot harness
+
+If the agent runs as a managed **prompt agent with the Copilot harness** (**preview**), skill promotion works differently. Hosted agents download the Foundry skill version at runtime, so promoting `default_version` takes effect on the next session. A prompt agent pins an immutable skill version in each agent version, so promoting a skill requires creating a new agent version. Evaluate that exact agent-version and skill-version pair, record both in traces and baselines, and roll back by creating a new agent version that pins the previous skill version. Tracing is Foundry tracing of the managed run, correlated to the app's Application Insights, instead of in-process OpenTelemetry. This playbook keeps the hosted agent as the default.
 
 **Done means:**
 
@@ -182,7 +186,7 @@ Use the `foundry-agentic-loop` skill and `foundry-agentic-loop-workflow`. Requir
 
 Create a realistic mock corpus under data/contoso-support with order records, return and warranty policies, product facts, resolved-ticket examples, edge cases, and a labeled offline evaluation set. Author skills/support-resolution/SKILL.md with issue taxonomy, evidence checklist, response format, escalation rules, and tool boundaries.
 
-Create an immutable support-resolution version through the Foundry Skills API, evaluate that exact version, promote it to default_version only when gates pass, attach it to the versioned agent toolbox, and download it into a writable runtime directory before each Copilot SDK session. Configure skill_directories to the downloaded folder. Record skill name/version in traces, evaluation datasets, baselines, and improvement PRs so regressions can be attributed and rolled back.
+Create an immutable support-resolution version through the Foundry Skills API, evaluate that exact version, promote it to default_version only when gates pass, attach it to the versioned agent toolbox, and download it into a writable runtime directory before each Copilot harness session. Configure skill_directories to the downloaded folder. Record skill name/version in traces, evaluation datasets, baselines, and improvement PRs so regressions can be attributed and rolled back.
 
 Emit OpenTelemetry traces to Application Insights. Include offline Foundry Evaluations that gate deploys, mine approved traces into a regression dataset, score it on a schedule against a committed baseline, and open a human-reviewed improvement PR when a regression is detected. The PR must contain affected cases, current and candidate skill versions, proposed changes, and fresh before/after results.
 ```
@@ -266,7 +270,7 @@ Expected generated artifacts:
 
 The implementation should wire:
 
-1. **Governed skill** — create and promote `support-resolution`, then download it into the Copilot SDK runtime skill directory.
+1. **Governed skill** — create and promote `support-resolution`, then download it into the Copilot harness runtime skill directory.
 2. **Tracing** — every turn emits OTel spans with the effective skill version.
 3. **Offline evals** — score the exact agent and skill versions and gate deploy.
 4. **Trace mining** — curate approved support traces into a regression dataset.

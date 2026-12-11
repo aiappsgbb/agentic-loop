@@ -79,10 +79,10 @@ export default function AgenticLoop() {
         <div className="page-eyebrow">Concept · Agentic Loop</div>
         <h1>Reason. Act. Observe. Repeat until ready.</h1>
         <p className="lede">
-          The Agentic Loop is the runtime pattern behind autonomous agents: understand the request, gather just enough context, use SKILLs and tools, inspect the result, then either answer or loop again.
+          The Agentic Loop is the runtime pattern behind autonomous agents: understand the request, gather just enough context, use SKILLs and tools, inspect the result, then either answer or loop again. The Microsoft Copilot harness runs this loop in either a hosted agent (your code) or a prompt agent (managed, preview).
         </p>
         <div className="agentic-loop-pills" aria-label="Agentic Loop highlights">
-          <span><Sparkles size={14} /> Powered by GitHub Copilot SDK</span>
+          <span><Sparkles size={14} /> Powered by the Microsoft Copilot harness</span>
           <span><RefreshCw size={14} /> No manual orchestration</span>
           <span><CheckCircle2 size={14} /> Stops when there is enough signal</span>
         </div>

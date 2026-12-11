@@ -1,6 +1,6 @@
 # The Agentic Loop
 
-Powered by GitHub Copilot SDK - the same ReAct engine behind Copilot CLI.
+Powered by the Microsoft Copilot harness - the same ReAct engine behind Copilot CLI. The harness runs this loop in either a hosted agent (your code) or a prompt agent (managed, preview).
 
 The Agentic Loop describes how an agent turns a natural-language request into a streamed response without requiring manual orchestration. The agent reasons about the request, decides what context it needs, acts through SKILLs and tools, observes the result, and loops until it has enough information to answer.
 

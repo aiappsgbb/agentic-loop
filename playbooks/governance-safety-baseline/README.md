@@ -8,7 +8,7 @@ This playbook builds **ClaimGuide**, a fictional auto-insurance claims assistant
 
 **Use when:** A regulated assistant handles sensitive data and must operate inside explicit policy boundaries.
 
-**Core tech stack:** Copilot SDK, Foundry Hosted Agents, Foundry Skills API, Foundry Models, Azure AI Content Safety
+**Core tech stack:** Microsoft Copilot harness, Foundry Hosted Agents, Foundry Skills API, Foundry Models, Azure AI Content Safety
 
 The deployed agent consumes a `claims-compliance` runtime skill defining allowed guidance, prohibited decisions, escalation rules, PII minimization, and required disclaimers. The build publishes immutable versions through the Foundry Skills API, promotes the tested version, downloads it into a writable runtime directory, and records the effective version on every response trace.
 
@@ -50,13 +50,17 @@ flowchart LR
 |---|---|---|
 | Frontend | React + Vite on Azure Container Apps | Surface to exercise blocked and allowed turns. |
 | Backend API | Python + FastAPI on Azure Container Apps | Hosts the guardrail pipeline and refusal handling. |
-| Agent | Copilot SDK hosted in Microsoft Foundry | Governed runtime with identity, audit, and telemetry. |
+| Agent | Copilot harness hosted agent in Microsoft Foundry | Governed runtime with identity, audit, and telemetry. |
 | Runtime skill | Foundry Skills API | Versions and distributes the `claims-compliance` policy. |
 | Model | Foundry Models | Keeps model usage and capacity on the Foundry platform. |
 | Content safety | Azure AI Content Safety (harm categories + Prompt Shields) | Screens input and output; detects jailbreak/prompt-injection. |
 | Policy guardrail | Tool-call authorization layer | Enforces policy on every tool call, not just the final answer. |
 | Observability | OpenTelemetry → Application Insights (wired via Foundry) | Safety-event traces and refusal metrics. |
 | Infra | `azd` + Bicep (Azure Verified Modules) | Reproducible provisioning with keyless identity. |
+
+#### Runtime option: prompt agent with the Copilot harness
+
+If the claims agent runs as a managed **prompt agent with the Copilot harness** (**preview**), attach an RAI policy with **Network** rules to govern direct egress from the harness sandbox (shell and web fetch); this network egress control is also in preview. Shell is the broadest harness tool, so disabling the file or web tools while Shell is on is not a security boundary. Keep the guardrail pipeline, default-deny tool policy and red-team gates in this playbook either way. The hosted path described here is unchanged and remains the default.
 
 **Done means:**
 
@@ -187,7 +191,7 @@ Use the `foundry-agentic-loop` skill and `foundry-agentic-loop-workflow`. Requir
 
 Create realistic mock inputs under data/fabrikam-claims: policy excerpts, coverage examples, synthetic claim forms, adjuster escalation rules, and adversarial prompts. Author skills/claims-compliance/SKILL.md with allowed guidance, prohibited decisions, required uncertainty language, PII minimization, evidence requirements, and escalation behavior.
 
-Use the Foundry Skills API to create an immutable claims-compliance version, run policy and red-team evaluations against that version, promote the passing version to default_version, attach the skill reference to the agent's versioned toolbox, and download the governed copy into a writable runtime directory before the Copilot SDK session starts. Configure skill_directories to that downloaded directory. Emit skill name and version on every response trace so a failed release can be rolled back.
+Use the Foundry Skills API to create an immutable claims-compliance version, run policy and red-team evaluations against that version, promote the passing version to default_version, attach the skill reference to the agent's versioned toolbox, and download the governed copy into a writable runtime directory before the Copilot harness session starts. Configure skill_directories to that downloaded directory. Emit skill name and version on every response trace so a failed release can be rolled back.
 
 Every request must pass through Azure AI Content Safety, PII detection and redaction, and Prompt Shields before it reaches the hosted agent. Screen responses again before returning them, authorize every tool call with a default-deny policy, write append-only audit events, and include an operations view for blocked requests, escalations, policy outcomes, and skill versions.
 ```

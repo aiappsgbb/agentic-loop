@@ -18,16 +18,16 @@ When post-processing the spec, declare the hosted agent's Python dependencies so
 | **Always** (local config) | `python-dotenv` | Load `.env` in local dev (`load_dotenv`) |
 | **Hosted agent runtime** | `azure-ai-agentserver-responses` | Serve the **Responses API** endpoint the Foundry platform calls |
 | **Hosted agent runtime - invocations fallback** | `azure-ai-agentserver-invocations` | Include only when invocations is explicitly selected for compatibility (`InvocationAgentServerHost`) |
-| **GitHub Copilot SDK** | `github-copilot-sdk` | Default hosted-agent framework: `CopilotClient`, Foundry Skills API downloads, toolbox MCP bridge, integrated agent loop, BYOK provider |
+| **Microsoft Copilot harness** | `github-copilot-sdk` | Default hosted-agent framework: `CopilotClient`, Foundry Skills API downloads, toolbox MCP bridge, integrated agent loop, BYOK provider |
 | **MAF agent** | `agent-framework` | Microsoft Agent Framework runtime (include only when explicitly requested or clearly needed for graph/workflow orchestration) |
 | **Toolbox over MCP** | `httpx` | Streamable-HTTP MCP bridge to the Foundry toolbox endpoint |
 | **Runtime skill download from Foundry** | `azure-ai-projects` | `AIProjectClient` to download governed skill content at hosted-agent startup; create/update/list/show/download management operations should prefer `azd ai skill` outside the runtime |
 | **Observability (ON by default)** | `azure-monitor-opentelemetry-exporter`, `opentelemetry-sdk`, `opentelemetry-api` | Export traces/metrics/logs straight to Application Insights, no collector |
 | **Observability — model-call tracing** | `opentelemetry-instrumentation-openai-v2` | Instrument in-process OpenAI/Foundry model calls |
 
-Keep the Copilot SDK, toolbox, and skill-download rows for the default agentic-loop hosted agent. Drop them only for an explicit MAF/non-toolbox variant. Do **not** add `azure-search-documents` to the default runtime dependency set; Foundry IQ grounding is consumed through the toolbox MCP endpoint. Add Search SDK dependencies only for the direct-retrieval escape hatch in [`foundry-iq-grounding.md`](foundry-iq-grounding.md#escape-hatch-direct-in-code-retrieval). Drop the model-tracing row only if no in-process model calls are made. Keep the observability core rows because telemetry is **ON by default**.
+Keep the Copilot harness, toolbox, and skill-download rows for the default agentic-loop hosted agent. Drop them only for an explicit MAF/non-toolbox variant. Do **not** add `azure-search-documents` to the default runtime dependency set; Foundry IQ grounding is consumed through the toolbox MCP endpoint. Add Search SDK dependencies only for the direct-retrieval escape hatch in [`foundry-iq-grounding.md`](foundry-iq-grounding.md#escape-hatch-direct-in-code-retrieval). Drop the model-tracing row only if no in-process model calls are made. Keep the observability core rows because telemetry is **ON by default**.
 
-## Copilot SDK compatibility
+## Copilot harness (`github-copilot-sdk`) compatibility
 
 Generated code and documentation examples must match the latest stable package release rather than a stale example from a moving upstream branch. At implementation time, query the official package index, install the latest stable release, inspect its package metadata and API signatures, and record the resolved version in the generated application's contract and lockfile.
 
@@ -39,9 +39,9 @@ Generated code and documentation examples must match the latest stable package r
 | Return/event shape | Inspect the installed package's annotations and event data types before generating handlers |
 | Lifecycle | Prefer the async context-manager lifecycle supported by the installed release |
 
-Compatibility checks belong in the generated application, where they run against its resolved dependencies during implementation and CI. This skill does not bundle or automatically execute an SDK test suite. If current companion-skill guidance conflicts with the installed package source, treat that guidance as an upstream documentation defect and follow the package API.
+Compatibility checks belong in the generated application, where they run against its resolved dependencies during implementation and CI. This skill does not bundle or automatically execute a Copilot harness package test suite. If current companion-skill guidance conflicts with the installed package source, treat that guidance as an upstream documentation defect and follow the package API.
 
-When reviewing or correcting generated SDK code, include the relevant compatibility facts in the response: resolved package version, Python minimum, session-creation shape, prompt-send shape, return/event shape, and lifecycle pattern. This makes the correction independently verifiable instead of leaving important constraints implicit in this reference.
+When reviewing or correcting generated Copilot harness code, include the relevant compatibility facts in the response: resolved package version, Python minimum, session-creation shape, prompt-send shape, return/event shape, and lifecycle pattern. This makes the correction independently verifiable instead of leaving important constraints implicit in this reference.
 
 ## Read-only container filesystem
 
