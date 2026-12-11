@@ -1,17 +1,26 @@
 # Foundry IQ grounding
 
-Reference for the `agentic-loop` skill: how a GitHub Copilot SDK **hosted agent** grounds enterprise answers through a **Foundry IQ** knowledge base by consuming a governed Foundry **toolbox MCP endpoint**. `agentic-loop` decides *that* grounding is Foundry IQ; this file holds the access path, identity, refusal, validation, and escape-hatch guidance. Defer index/knowledge-base provisioning and role selection to `microsoft-foundry` and its `rbac` sub-skill.
+Reference for the `agentic-loop` skill: how a Microsoft Copilot harness **hosted agent** (`github-copilot-sdk` package) grounds enterprise answers through a **Foundry IQ** knowledge base by consuming a governed Foundry **toolbox MCP endpoint**. `agentic-loop` decides *that* grounding is Foundry IQ; this file holds the access path, identity, refusal, validation, and escape-hatch guidance. Defer index/knowledge-base provisioning and role selection to `microsoft-foundry` and its `rbac` sub-skill.
 
 ## Primary pattern: hosted agent + toolbox MCP
 
 Default agentic-loop grounding uses:
 
-1. **GitHub Copilot SDK hosted agent** running on Foundry hosted agents and exposing the Responses API by default.
+1. **Copilot harness hosted agent** (`github-copilot-sdk` package) running on Foundry hosted agents and exposing the Responses API by default.
 2. **Foundry Skills API** for behavioral instructions; the agent downloads governed skill versions into a writable temp directory at runtime.
 3. One **Foundry IQ knowledge base** exposed through a Foundry toolbox connection/tool, typically a `CognitiveSearch` or Foundry IQ grounding connection backed by Azure AI Search.
 4. One governed **Foundry toolbox MCP endpoint** as the only runtime tool and grounding surface the agent calls.
 
 The hosted agent should not import `azure-search-documents`, instantiate Search clients, or call Foundry IQ retrieval APIs by default. It bridges the toolbox MCP endpoint, lets the toolbox broker grounding/tool identity, and treats the toolbox response as the source of answer evidence and citations. Direct Search or Foundry IQ calls belong only in provisioning, ingestion, or the explicitly documented diagnostic escape hatch below.
+
+### Prompt agent with the Copilot harness
+
+The managed alternative is a prompt agent with the Copilot harness (preview; see [`foundry-prompt-agent-copilot-harness.md`](foundry-prompt-agent-copilot-harness.md)). It keeps the same single Foundry IQ knowledge base, citations and deterministic refusal contract, but there is no in-code `McpBridge`: the grounding tool reaches the agent through the attached toolbox (or a declared tool).
+
+- State in the instructions and skills that cited evidence is required and that the agent refuses when none supports the answer.
+- The **agent identity** (`instance_identity.principal_id`) needs **Foundry User** at project scope to call the toolbox; see [`rbac-contract.md`](rbac-contract.md#prompt-agent-with-the-copilot-harness).
+- Verify the grounding tool type against the [toolbox feature support table](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox#feature-support) before committing. Grounding with Bing Search, Bing Custom Search and SharePoint grounding are unsupported; use web search or Work IQ instead.
+- Validate through the **agent endpoint** with a new conversation; the escape hatch below is hosted-only.
 
 ## No-bypass rule
 

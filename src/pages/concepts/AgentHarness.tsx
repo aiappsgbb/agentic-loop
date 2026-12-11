@@ -48,7 +48,7 @@ const COPILOT_SURFACES = [
   },
   {
     icon: GitBranch,
-    title: 'Copilot SDK via Microsoft Agent Framework',
+    title: 'Copilot harness (github-copilot-sdk) via Microsoft Agent Framework',
     text: 'Agent Framework wraps GitHub Copilot as a backend agent with sessions, function tools, permission handlers, MCP servers, tracing, and application-owned orchestration.',
   },
   {
@@ -56,6 +56,15 @@ const COPILOT_SURFACES = [
     title: 'Copilot cloud agent',
     text: 'GitHub supplies the harness: an ephemeral Actions environment, repo research, planning, branch changes, test execution, logs, and PR creation.',
   },
+];
+
+const FOUNDRY_CHOICES = [
+  { when: 'Default for agentic-loop playbooks and /spec2cloud', choose: 'Hosted agent with the Copilot harness: GA runtime, BYOK, runtime Foundry Skills download, toolbox MCP bridge, full OpenTelemetry.' },
+  { when: 'The spec asks for a prompt agent, a managed harness, or “no code, no container”', choose: 'Prompt agent with the Copilot harness (preview).' },
+  { when: 'Behavior fits instructions + skills + toolbox or declared tools + harness tools, the region and model are supported, and preview is acceptable for the pilot', choose: 'Prompt agent with the Copilot harness (preview).' },
+  { when: 'Custom code, orchestration, middleware or dependencies, or a Microsoft Agent Framework graph/workflow', choose: 'Hosted agent (or Microsoft Agent Framework for explicit workflow orchestration).' },
+  { when: 'Custom protocols, WebSocket or real-time audio, voice, or multi-agent A2A orchestrators', choose: 'Hosted agent.' },
+  { when: 'BYOK/BYOM, Foundry Memory, an unsupported region or model, the project-level Responses endpoint, or GA-only production commitments', choose: 'Hosted agent.' },
 ];
 
 const ANATOMY = [
@@ -153,6 +162,50 @@ export default function AgentHarness() {
       </section>
 
       <section className="concept-section">
+        <div className="section-eyebrow">Microsoft Copilot harness on Foundry</div>
+        <h2>One harness, two Foundry agent shapes.</h2>
+        <p className="lede">
+          The <strong>Microsoft Copilot harness</strong> runs in a Foundry agent in two shapes. The difference is who owns the harness: your code (hosted agent) or Foundry (prompt agent, preview).
+        </p>
+        <table className="compare-table">
+          <thead><tr><th>Shape</th><th>Who owns the harness</th><th>What you get</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Hosted agent with the Copilot harness</strong><br />Code-based; default for this site.</td>
+              <td>You. Ship a container or zip that embeds the harness through the <code>github-copilot-sdk</code> package, and own framework, orchestration, dependencies, and protocols.</td>
+              <td>BYOK against Foundry models over the Responses API, runtime skill download from Foundry Skills, a toolbox MCP bridge, and in-process OpenTelemetry.</td>
+            </tr>
+            <tr>
+              <td><strong>Prompt agent with the Copilot harness</strong><br />Managed; preview.</td>
+              <td>Foundry. Declare <code>kind: prompt</code> and <code>harness.type: microsoft_copilot_preview</code>; there is no agent code, container, or hosted-agent protocol. Foundry operates the harness and its sandbox.</td>
+              <td>Harness tools (file system read and write, shell, web fetch, subagents), skills pinned by immutable version, toolbox and function tools, and a conversation-scoped workspace.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3 style={{ marginTop: 24 }}>When to choose which</h3>
+        <table className="compare-table">
+          <thead><tr><th>Situation</th><th>Choose</th></tr></thead>
+          <tbody>
+            {FOUNDRY_CHOICES.map(row => (
+              <tr key={row.when}>
+                <td>{row.when}</td>
+                <td>{row.choose}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="lede" style={{ marginTop: 16 }}>
+          Hosted agents <strong>download</strong> Foundry skill versions at runtime, so promoting a default version takes effect on the next session. Prompt agents <strong>pin</strong> an immutable skill version in each agent version, so promoting needs a new agent version. The harness is chosen when the agent is created: never switch an existing agent between shapes, create a new one.
+        </p>
+        <p className="lede" style={{ fontSize: 13.5 }}>
+          Learn:{' '}
+          <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness" target="_blank" rel="noreferrer">Use tools and skills with the Microsoft Copilot harness ↗</a>
+          {' · '}
+          <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents" target="_blank" rel="noreferrer">Foundry hosted agents ↗</a>
+        </p>
+      </section>
+
+      <section className="concept-section">
         <div className="section-eyebrow">Anatomy of a harness</div>
         <h2>Eleven components that keep the loop controlled.</h2>
         <p className="lede">
@@ -173,8 +226,10 @@ export default function AgentHarness() {
         Sources: <a href="https://learn.microsoft.com/en-us/agent-framework/agents/harness" target="_blank" rel="noreferrer">Microsoft Learn — Agent harnesses</a>,{' '}
         <a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noreferrer">Anthropic — Claude Managed Agents</a>,{' '}
         <a href="https://developers.openai.com/api/docs/guides/agents/sandboxes" target="_blank" rel="noreferrer">OpenAI — Sandbox agents</a>,{' '}
-        <a href="https://learn.microsoft.com/en-us/agent-framework/agents/providers/github-copilot" target="_blank" rel="noreferrer">Microsoft Agent Framework — GitHub Copilot Agents</a>, and{' '}
-        <a href="https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent" target="_blank" rel="noreferrer">GitHub Docs — Copilot cloud agent</a>.
+        <a href="https://learn.microsoft.com/en-us/agent-framework/agents/providers/github-copilot" target="_blank" rel="noreferrer">Microsoft Agent Framework — GitHub Copilot Agents</a>,{' '}
+        <a href="https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent" target="_blank" rel="noreferrer">GitHub Docs — Copilot cloud agent</a>,{' '}
+        <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness" target="_blank" rel="noreferrer">Microsoft Learn — Use tools and skills with the Microsoft Copilot harness</a>, and{' '}
+        <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents" target="_blank" rel="noreferrer">Microsoft Learn — Foundry hosted agents</a>.
       </p>
     </>
   );

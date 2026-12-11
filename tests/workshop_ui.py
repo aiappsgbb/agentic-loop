@@ -268,7 +268,7 @@ class WorkshopJourneys(unittest.TestCase):
         self.go()
         self.prepare(HR)
         expect(self.page.get_by_text("Reusable starting point", exact=True)).to_be_visible()
-        expect(self.page.get_by_role("button", name="Propose only gaps with Copilot SDK")).to_have_count(0)
+        expect(self.page.get_by_role("button", name="Propose only gaps with Copilot harness")).to_have_count(0)
         proposal = self.page.get_by_label("Proposed workshop approach", exact=True)
         guide = proposal.get_by_role("article", name="Enterprise Knowledge Grounding", exact=True)
         expect(guide.get_by_role("heading", name="Enterprise Knowledge Grounding", exact=True)).to_be_visible()
@@ -440,7 +440,7 @@ class WorkshopJourneys(unittest.TestCase):
         self.page.route("**/*", lambda route: requests.append(route.request.url) or route.abort())
         self.prepare("Schedule telescopes fairly for volunteer teams.")
         expect(self.page.get_by_text("Custom approach needed", exact=True)).to_be_visible()
-        expect(self.page.get_by_role("button", name="Propose only gaps with Copilot SDK")).to_have_count(0)
+        expect(self.page.get_by_role("button", name="Propose only gaps with Copilot harness")).to_have_count(0)
         expect(self.page.get_by_role("heading", name="Provisional AI suggestions")).to_have_count(0)
         self.scope()
         expect(self.continue_button()).to_be_disabled()
@@ -465,7 +465,7 @@ class WorkshopJourneys(unittest.TestCase):
         self.go(base=STATIC)
         self.prepare("Schedule telescope usage fairly for volunteer teams.")
         expect(self.page.get_by_text("Recommendations use curated rules in your browser, not AI analysis.", exact=False)).to_be_visible()
-        expect(self.page.get_by_role("button", name="Propose only gaps with Copilot SDK")).to_have_count(0)
+        expect(self.page.get_by_role("button", name="Propose only gaps with Copilot harness")).to_have_count(0)
         self.page.get_by_role("checkbox", name="Foundry Models", exact=True).check()
         self.page.get_by_role("checkbox", name="Human-in-the-Loop", exact=False).check()
         self.page.get_by_role("button", name="Prepare workshop", exact=True).click()
@@ -540,7 +540,7 @@ class WorkshopJourneys(unittest.TestCase):
         self.go()
         self.prepare(HR, include_guides=False)
         architecture = self.page.get_by_role("region", name="Select your architecture", exact=True)
-        for label in ["GitHub Copilot SDK", "Hosted Agent", "Foundry Models"]:
+        for label in ["Microsoft Copilot Harness", "Foundry Agent", "Foundry Models"]:
             expect(architecture.get_by_role("checkbox", name=label, exact=True)).to_be_checked()
             expect(architecture.get_by_role("checkbox", name=label, exact=True)).to_be_disabled()
         expect(architecture.locator(".architecture-choice.is-included")).to_have_count(6)
@@ -587,7 +587,7 @@ class WorkshopJourneys(unittest.TestCase):
         dialog = self.open_prompt()
         prompt = dialog.locator(".prompt-preview pre").inner_text()
         selected = prompt.split("### Selected reference architecture\n\n")[1].split("\n\n###")[0]
-        self.assertEqual(selected, "- GitHub Copilot SDK\n- Hosted Agent\n- Foundry Models\n- Foundry IQ\n- Tracing\n- Identity & Access\n- App Insights")
+        self.assertEqual(selected, "- Microsoft Copilot Harness\n- Foundry Agent\n- Foundry Models\n- Foundry IQ\n- Tracing\n- Identity & Access\n- App Insights")
         self.assertIn("- Image Generation", prompt)
         self.assertIn("Do not silently add optional components", prompt)
         self.page.keyboard.press("Escape")
@@ -662,7 +662,7 @@ class WorkshopJourneys(unittest.TestCase):
             page.on("pageerror", lambda error: self.errors.append(str(error)))
             page.goto(BASE + "/workshop")
             architecture = page.get_by_role("region", name="Select your architecture", exact=True)
-            expect(architecture.get_by_role("checkbox")).to_have_count(18)
+            expect(architecture.get_by_role("checkbox")).to_have_count(19)
             before = architecture.get_by_role("checkbox").evaluate_all("inputs => inputs.map(input => input.checked)")
             info = architecture.get_by_role("button", name="About Foundry IQ", exact=True)
             panel = architecture.get_by_role("region", name="About Foundry IQ", exact=True)
@@ -695,7 +695,7 @@ class WorkshopJourneys(unittest.TestCase):
                     if checkbox.is_enabled():
                         checkbox.check()
                         expect(checkbox).to_be_checked()
-                expect(architecture.get_by_role("status")).to_have_text("3 core components + 15 optional components included")
+                expect(architecture.get_by_role("status")).to_have_text("3 core components + 16 optional components included")
                 self.assertEqual(positions, nodes.evaluate_all(
                     "elements => elements.map(element => ({x: element.offsetLeft, y: element.offsetTop}))"))
                 for checkbox in architecture.get_by_role("checkbox").all():

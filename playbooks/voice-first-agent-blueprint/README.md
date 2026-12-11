@@ -8,9 +8,9 @@ This playbook builds **Harbor**, a voice concierge for the fictional Woodgrove H
 
 **Use when:** Your experience is spoken or real-time conversational, not text-first.
 
-**Core tech stack:** gpt-live-1 native speech-to-speech, Copilot SDK, Foundry Hosted Agents, Foundry Skills API, Foundry Models
+**Core tech stack:** gpt-live-1 native speech-to-speech, Microsoft Copilot harness, Foundry Hosted Agents, Foundry Skills API, Foundry Models
 
-The agent consumes a `guest-services-concierge` skill that defines the spoken response style, hotel facts, tool boundaries, confirmation rules, and staff escalation behavior. The skill is versioned and promoted through the Foundry Skills API, downloaded to writable runtime storage, and loaded into every Copilot SDK session.
+The agent consumes a `guest-services-concierge` skill that defines the spoken response style, hotel facts, tool boundaries, confirmation rules, and staff escalation behavior. The skill is versioned and promoted through the Foundry Skills API, downloaded to writable runtime storage, and loaded into every Copilot harness session.
 
 The playbook is organized in three chapters:
 
@@ -22,7 +22,7 @@ The playbook is organized in three chapters:
 
 ### What we will build
 
-A browser app where a Woodgrove guest speaks and hears Harbor reply in real time. The `gpt-live-1` model consumes and produces audio directly; do not implement this as a chained speech-to-text, text-reasoning and text-to-speech pipeline. The hosted Copilot SDK agent follows the governed `guest-services-concierge` skill for business procedures and tool calls, and mock hotel data powers amenity answers and service requests. Validate the voice-session/tool bridge against the chosen Foundry deployment before expanding the app. Every turn traces latency, interruption, skill version, and escalation.
+A browser app where a Woodgrove guest speaks and hears Harbor reply in real time. The `gpt-live-1` model consumes and produces audio directly; do not implement this as a chained speech-to-text, text-reasoning and text-to-speech pipeline. The hosted Copilot harness agent follows the governed `guest-services-concierge` skill for business procedures and tool calls, and mock hotel data powers amenity answers and service requests. Validate the voice-session/tool bridge against the chosen Foundry deployment before expanding the app. Every turn traces latency, interruption, skill version, and escalation.
 
 Selecting this playbook adopts **Real-Time Conversations** and **Human-in-the-Loop** for service-action confirmations and staff escalation, not the standalone **Text to Speech** or **Speech to Text** capabilities. For a synthesis-only scenario, select Text to Speech with **MAI-Voice-2.1 or GPT-Audio**. For a transcription-only scenario, select Speech to Text with **MAI-transcribe-2 or GPT-transcribe**. Those independent features do not imply this full voice-first playbook. Validate model availability, quota, protocols and feature support in the chosen Foundry project; do not silently substitute another model or a chained pipeline.
 
@@ -46,12 +46,16 @@ flowchart LR
 | Frontend | React + Vite on Azure Container Apps | Captures mic audio and plays streamed speech. |
 | Backend API | Python + FastAPI on Azure Container Apps | Bridges the audio stream and the agent session. |
 | Voice | gpt-live-1 native speech-to-speech | Direct audio input/output with streaming and barge-in; no chained STT/TTS pipeline. |
-| Agent | Copilot SDK hosted in Microsoft Foundry | Governed runtime that streams partial results. |
+| Agent | Copilot harness hosted agent in Microsoft Foundry | Governed runtime that streams partial results. |
 | Runtime skill | Foundry Skills API | Versions and distributes `guest-services-concierge`. |
 | Model | Foundry Models | Frontier reasoning on the Foundry platform. |
 | Tools | Python MCP servers via a Foundry toolbox | Governed tool access during a spoken turn. |
 | Observability | OpenTelemetry → Application Insights (wired via Foundry) | Per-turn latency and interruption spans. |
 | Infra | `azd` + Bicep (Azure Verified Modules) | Reproducible provisioning with keyless identity. |
+
+#### Runtime option: prompt agent with the Copilot harness
+
+This playbook stays on a **hosted agent**. A managed **prompt agent with the Copilot harness** (**preview**) does not support `input_audio` or WebSocket `response.create`, so the `gpt-live-1` real-time bridge needs a hosted agent. A prompt agent is invoked over HTTP on the agent endpoint with an explicit conversation, so it does not fit the real-time spoken path. Text-only agents elsewhere in your solution can still use either shape.
 
 **Done means:**
 
@@ -180,9 +184,9 @@ Use the `foundry-agentic-loop` skill and `foundry-agentic-loop-workflow`. Requir
 
 Create realistic mock content under data/woodgrove-hotel: property facts, amenity hours, accessibility guidance, transport notes, service-request types, room-number aliases, and escalation rules. Author skills/guest-services-concierge/SKILL.md with concise spoken-response guidance, confirmation rules, source-use requirements, allowed tools, and staff escalation behavior.
 
-Create an immutable guest-services-concierge version through the Foundry Skills API, verify it with spoken-turn evals, promote the passing version to default_version, attach it to the versioned concierge toolbox, and download it into a writable runtime directory before each Copilot SDK voice session. Configure skill_directories to the downloaded folder and trace the skill name/version on every turn.
+Create an immutable guest-services-concierge version through the Foundry Skills API, verify it with spoken-turn evals, promote the passing version to default_version, attach it to the versioned concierge toolbox, and download it into a writable runtime directory before each Copilot harness voice session. Configure skill_directories to the downloaded folder and trace the skill name/version on every turn.
 
-Use gpt-live-1 for true speech-to-speech: stream audio input and native audio output in the same real-time conversation, support barge-in, and bridge business tool calls to the hosted Copilot SDK agent. Do not replace this with a chained speech-to-text, reasoning and text-to-speech pipeline. Verify model availability, quota, supported audio/session protocols and the tool bridge in the chosen Foundry project; report blockers and confirm any model substitution rather than silently falling back. Measure time-to-first-audio plus end-to-end latency. Trace audio stages, skill loading, tool calls, escalation, and interruption without storing raw guest audio or sensitive transcripts.
+Use gpt-live-1 for true speech-to-speech: stream audio input and native audio output in the same real-time conversation, support barge-in, and bridge business tool calls to the hosted Copilot harness agent. Do not replace this with a chained speech-to-text, reasoning and text-to-speech pipeline. Verify model availability, quota, supported audio/session protocols and the tool bridge in the chosen Foundry project; report blockers and confirm any model substitution rather than silently falling back. Measure time-to-first-audio plus end-to-end latency. Trace audio stages, skill loading, tool calls, escalation, and interruption without storing raw guest audio or sensitive transcripts.
 ```
 
 > Foundry Skills are a preview capability. Opt in explicitly (for example, `allow_preview=True`) and fail visibly if publication, promotion, or runtime download does not succeed.
@@ -261,7 +265,7 @@ Expected generated artifacts:
 The implementation should wire:
 
 1. **Native audio input** — mic audio streams directly into the gpt-live-1 conversation.
-2. **Governed skill** — create and promote `guest-services-concierge`, then download it before the Copilot SDK session starts.
+2. **Governed skill** — create and promote `guest-services-concierge`, then download it before the Copilot harness session starts.
 3. **Native audio output** — the model's spoken reply streams back without a separate TTS stage.
 4. **Barge-in and escalation** — new speech stops playback; restricted scenarios route to staff.
 5. **Telemetry** — each turn emits latency, interruption, escalation, and skill-version spans.

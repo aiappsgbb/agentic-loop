@@ -90,7 +90,7 @@ const CAPABILITIES = [
     icon: Bot,
     name: 'Hosted Agents',
     short: 'Managed runtime for your agent loop, exposed as an API',
-    body: `Hosted Agents are the runtime half of the Agentic Loop. You package your agent — the GitHub Copilot SDK loop, its skills and its tools — as a container declared in agent.yaml, and Foundry runs it as a managed, identity-bound resource that exposes the Responses API. No AKS to operate, no gateway to build: scaling, versioning, threads, and state come with the platform, while the agent's behaviour stays plain code in your repo.`,
+    body: `Hosted Agents are the runtime half of the Agentic Loop. You package your agent — the Microsoft Copilot harness loop (github-copilot-sdk package), its skills and its tools — as a container declared in agent.yaml, and Foundry runs it as a managed, identity-bound resource that exposes the Responses API. No AKS to operate, no gateway to build: scaling, versioning, threads, and state come with the platform, while the agent's behaviour stays plain code in your repo.`,
     bullets: [
       'Container-backed agents declared in agent.yaml, deployed with azd',
       'Responses API endpoint by default — one contract for every client',
@@ -101,6 +101,24 @@ const CAPABILITIES = [
       official: 'https://azure.microsoft.com/en-us/products/ai-foundry/agent-service',
       pricing: 'https://azure.microsoft.com/en-us/pricing/details/ai-foundry/',
       docs: 'https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents',
+    },
+  },
+  {
+    id: 'prompt-agents',
+    icon: Bot,
+    name: 'Prompt Agent with the Copilot Harness (preview)',
+    short: 'Managed Microsoft Copilot harness — no agent code or container',
+    body: `The managed alternative to a hosted agent. Declare a prompt agent with kind: prompt and harness.type: microsoft_copilot_preview, and Foundry operates the Microsoft Copilot harness and its sandbox for you — there is no agent code, container, or hosted-agent protocol to ship. Give it instructions, skills pinned by version, and a toolbox or function tools; invoke it through the Responses API on the agent endpoint with a conversation. It is a preview runtime for new agents, so choose the harness at creation and stay on a hosted agent when you need custom code, BYOK, Foundry Memory, or GA-only commitments.`,
+    bullets: [
+      'Harness tools on by default: file system read and write, shell, web fetch, subagents',
+      'Skills pinned by immutable version; tools from a toolbox or declared function tools',
+      'Conversation-scoped workspace in a Foundry-managed sandbox',
+      'Preview: supported regions and models only, no BYOM, no Foundry Memory',
+    ],
+    links: {
+      official: 'https://azure.microsoft.com/en-us/products/ai-foundry/agent-service',
+      pricing: 'https://azure.microsoft.com/en-us/pricing/details/ai-foundry/',
+      docs: 'https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness',
     },
   },
   {
@@ -354,7 +372,7 @@ export default function Foundry() {
         <div className="page-eyebrow">Platform · Microsoft Foundry</div>
         <h1>The agent factory — running on Azure.</h1>
         <p className="lede">
-          <strong>Microsoft Foundry</strong> is the unified platform for building, deploying, and operating AI agents at enterprise scale. It bundles the <strong>IQ layer</strong> that grounds agents in your knowledge, your work, and your data; a Model Catalog of frontier and open-source models; a hosted agent runtime with skills and tools; plus content safety, evaluations, observability, and governance — all wired to your Entra tenant and Azure subscription so security, networking, and billing just work. Learn more at{' '}
+          <strong>Microsoft Foundry</strong> is the unified platform for building, deploying, and operating AI agents at enterprise scale. It bundles the <strong>IQ layer</strong> that grounds agents in your knowledge, your work, and your data; a Model Catalog of frontier and open-source models; a hosted and prompt agent runtime with skills and tools; plus content safety, evaluations, observability, and governance — all wired to your Entra tenant and Azure subscription so security, networking, and billing just work. Learn more at{' '}
           <a href="https://azure.microsoft.com/en-us/products/ai-foundry/" target="_blank" rel="noreferrer">azure.microsoft.com/ai-foundry</a>.
         </p>
       </div>

@@ -24,10 +24,14 @@ A chat-style web app where the user talks to a Foundry **hosted agent**. The age
 |------------------|------------------------------------------------------------------------------|
 | Frontend         | React + Vite on Azure Container Apps                                         |
 | Backend API      | Python + FastAPI on Azure Container Apps                                     |
-| Agent            | Copilot SDK hosted in Microsoft Foundry                  |
+| Agent            | Microsoft Copilot harness hosted agent in Microsoft Foundry                  |
 | Tool             | Python based MCP server (random data)          |
 | Observability    | OpenTelemetry → Application Insights (wired via Foundry)                     |
 | Infra            | `azd` + Bicep (Azure Verified Modules)                                       |
+
+#### Runtime option: prompt agent with the Copilot harness
+
+The weather agent can also run as a **prompt agent with the Copilot harness** (managed, **preview**): same skills and toolbox, but no agent code or container. Create it with `azd ai agent init --kind prompt --harness microsoft_copilot_preview`, then invoke it with a conversation on the agent endpoint (for example `azd ai agent invoke --new-conversation --no-prompt "What's the weather in Madrid?"`). This playbook keeps the **hosted agent** path as the default; choose the prompt agent only when preview is acceptable for your pilot and your project region and model are supported. See the [prompt agent reference](https://github.com/aiappsgbb/agentic-loop/blob/main/skills/agentic-loop/references/foundry-prompt-agent-copilot-harness.md) and [Use tools and skills with the Microsoft Copilot harness](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness).
 
 Artifacts produced in your workspace mirror the four SDD phases. Planning is part of Specify:
 
@@ -191,7 +195,7 @@ Open the weather frontend and send a few prompts (e.g. *"What's the weather in M
 
 ### Check the trace information
 
-Copilot SDK emits events on which tools and skills it has used.
+The Copilot harness emits events on which tools and skills it has used.
 
 ![App trace](./images/app-trace.png)
 

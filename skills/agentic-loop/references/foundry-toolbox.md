@@ -1,8 +1,8 @@
 # Microsoft Foundry Toolbox
 
-Reference for the `agentic-loop` skill: manage Foundry toolboxes with `azd ai toolbox` and consume a toolbox by default from a GitHub Copilot SDK agent for **skills, tools, and Foundry IQ grounding**. The full reference agent is [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py).
+Reference for the `agentic-loop` skill: manage Foundry toolboxes with `azd ai toolbox` and consume a toolbox by default from a hosted agent built on the Microsoft Copilot harness (`github-copilot-sdk` package) for **skills, tools, and Foundry IQ grounding**. The full reference agent is [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py). A prompt agent with the Copilot harness (preview) consumes the same toolbox declaratively through `toolboxes:` with no bridge code; see [Consume the toolbox from a prompt agent](#consume-the-toolbox-from-a-prompt-agent-with-the-copilot-harness).
 
-A **toolbox** is a versioned, curated bundle of **connections, skills, and tools** that agents consume through a single runtime **MCP endpoint**. A **skill** is a `SKILL.md` (YAML front matter + Markdown body) capturing reusable behavioral guidance, stored centrally in a Foundry project via the versioned **Skills API**; promoting a new default version rolls out with **no agent redeploy**. This reference covers **managing toolboxes** with the `azd ai toolbox` command and **consuming a toolbox by default** from a GitHub Copilot SDK agent — bridging the toolbox **MCP endpoint** to call MCP servers, Foundry IQ grounding, and connectionless tools while downloading skills into a writable temp directory at runtime.
+A **toolbox** is a versioned, curated bundle of **connections, skills, and tools** that agents consume through a single runtime **MCP endpoint**. A **skill** is a `SKILL.md` (YAML front matter + Markdown body) capturing reusable behavioral guidance, stored centrally in a Foundry project via the versioned **Skills API**; promoting a new default version rolls out with **no agent redeploy**. This reference covers **managing toolboxes** with the `azd ai toolbox` command and **consuming a toolbox by default** from a hosted Copilot harness agent — bridging the toolbox **MCP endpoint** to call MCP servers, Foundry IQ grounding, and connectionless tools while downloading skills into a writable temp directory at runtime.
 
 > Skills are **public preview** (no SLA, not for production). All Skills API calls require `allow_preview=True` on the client.
 
@@ -15,8 +15,8 @@ A **toolbox** is a versioned, curated bundle of **connections, skills, and tools
 - **Skills/toolbox management**: the **azd Foundry extension** (`azd extension install microsoft.foundry`) and a selected project (`azd ai project set "<project-endpoint>"`).
 - Runtime skill download path only: `pip install azure-ai-projects azure-identity`
 - Toolbox path only: the **`azd` CLI** with the `azd ai` commands; toolbox connections must already exist on the project (list them with `azd ai agent connection list`).
-- Copilot SDK path only: a GitHub **fine-grained** PAT (`github_pat_…`) with **Copilot requests: Read-only** (classic `ghp_` not supported).
-- Telemetry path only: `pip install copilot-sdk[telemetry]` to export the Copilot SDK/CLI's OpenTelemetry spans over OTLP (see [Observability](#observability--send-agent-execution-telemetry-to-application-insights-opentelemetry)).
+- Hosted Copilot harness path only: a GitHub **fine-grained** PAT (`github_pat_…`) with **Copilot requests: Read-only** (classic `ghp_` not supported).
+- Telemetry path only: `pip install copilot-sdk[telemetry]` to export the Copilot harness/CLI's OpenTelemetry spans over OTLP (see [Observability](#observability--send-agent-execution-telemetry-to-application-insights-opentelemetry)).
 
 ## Manage skills with `azd ai skill`
 
@@ -101,9 +101,9 @@ tools:
 
 Useful flags: `--from-file <path>` (required), `--output table|json`, `-e/--environment <name>`, `--project-endpoint <url>` (falls back to the active azd env, azd user config, then `FOUNDRY_PROJECT_ENDPOINT`), `--no-prompt`, `-C/--cwd`, `--debug`.
 
-## Consume the toolbox from a GitHub Copilot SDK agent
+## Consume the toolbox from a hosted Copilot harness agent
 
-By default the agent **consumes the toolbox over MCP**: it bridges the toolbox's runtime MCP endpoint and exposes every toolbox tool (MCP servers, Foundry IQ grounding, `web_search`, `file_search`, ...) to the Copilot SDK session, and it **downloads the toolbox's skills** into a writable temp directory so the SDK loads each `SKILL.md` as instructions. The agent source ships **without** a `skills/` folder — it's generated at runtime under `tempfile.gettempdir()` because hosted-agent container filesystems are read-only except `/tmp` (override with `SKILLS_DIR`). See [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py).
+By default the hosted agent **consumes the toolbox over MCP**: it bridges the toolbox's runtime MCP endpoint and exposes every toolbox tool (MCP servers, Foundry IQ grounding, `web_search`, `file_search`, ...) to the Copilot harness session, and it **downloads the toolbox's skills** into a writable temp directory so the harness loads each `SKILL.md` as instructions. The agent source ships **without** a `skills/` folder — it's generated at runtime under `tempfile.gettempdir()` because hosted-agent container filesystems are read-only except `/tmp` (override with `SKILLS_DIR`). See [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py).
 
 ```bash
 # Scaffold from a Responses-protocol hosted-agent manifest/template, set the PAT (omit for BYOK Managed-Identity inference).
@@ -122,7 +122,7 @@ azd provision && azd deploy            # then: azd ai agent invoke '{"input": "H
 
 ### Bridge the toolbox MCP endpoint
 
-The toolbox is reachable at `<project-endpoint>/toolboxes/<toolbox-name>/versions/<version>/mcp?api-version=v1` — or read the `TOOLBOX_<NORMALIZED_NAME>_MCP_ENDPOINT` value `azd ai toolbox create` wrote. Authenticate every call with a **bearer token** for `https://ai.azure.com/.default` and send the **`Foundry-Features: Toolboxes=V1Preview`** header. The `McpBridge` helper in [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py) runs the streamable-HTTP MCP handshake (`initialize` → `notifications/initialized`, carrying the returned `mcp-session-id`), then `tools/list` and `tools/call`; `_make_copilot_tools()` wraps each MCP tool as a Copilot SDK `Tool` — sanitizing `.`/`-` in the name to `_` (the SDK rejects them) — whose handler forwards the invocation through the bridge.
+The toolbox is reachable at `<project-endpoint>/toolboxes/<toolbox-name>/versions/<version>/mcp?api-version=v1` — or read the `TOOLBOX_<NORMALIZED_NAME>_MCP_ENDPOINT` value `azd ai toolbox create` wrote. Authenticate every call with a **bearer token** for `https://ai.azure.com/.default` and send the **`Foundry-Features: Toolboxes=V1Preview`** header. The `McpBridge` helper in [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py) runs the streamable-HTTP MCP handshake (`initialize` → `notifications/initialized`, carrying the returned `mcp-session-id`), then `tools/list` and `tools/call`; `_make_copilot_tools()` wraps each MCP tool as a Copilot `Tool` (the `github-copilot-sdk` type) — sanitizing `.`/`-` in the name to `_` (the package rejects them) — whose handler forwards the invocation through the bridge.
 
 ```python
 from copilot.tools import Tool, ToolInvocation, ToolResult
@@ -134,7 +134,7 @@ async with await client.create_session(tools=tools, ...) as session:
     await session.send_and_wait(prompt)                         # prompt is a string
 ```
 
-### `copilot-sdk-with-toolbox.py` — Copilot SDK agent consuming the toolbox
+### `copilot-sdk-with-toolbox.py` — hosted Copilot harness agent consuming the toolbox
 
 Full agent: [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py) — `_toolbox_url()` (endpoint from `TOOLBOX_MCP_ENDPOINT`, else `<name>`/`<version>`), `McpBridge` (HTTP MCP client), `_make_copilot_tools()` (toolbox MCP tools → Copilot `Tool`s), `_ensure_skills_downloaded()` (download-if-missing skills), `_byok_provider()` (Managed Identity → Foundry model), and `_session_config()` wiring both the toolbox `tools` and `skill_directories` into the session.
 
@@ -146,11 +146,11 @@ Full agent: [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py) — `_t
 | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | BYOK Foundry model deployment for inference (with `FOUNDRY_PROJECT_ENDPOINT`). |
 | `SKILLS_DIR` | Override the local skills folder (default: a `skills/` dir under `tempfile.gettempdir()`, e.g. `/tmp/skills`). |
 
-> Install: `pip install copilot-sdk httpx` (plus `azure-ai-projects azure-identity`), and authenticate the Copilot CLI. Auth: BYOK mode (`FOUNDRY_PROJECT_ENDPOINT` + `AZURE_AI_MODEL_DEPLOYMENT_NAME`) uses Managed Identity — no GitHub token; otherwise the SDK uses the Copilot CLI's GitHub session. Bridging the toolbox and downloading skills both need `FOUNDRY_PROJECT_ENDPOINT` and `Foundry User` RBAC on the project.
+> Install: `pip install copilot-sdk httpx` (plus `azure-ai-projects azure-identity`), and authenticate the Copilot CLI. Auth: BYOK mode (`FOUNDRY_PROJECT_ENDPOINT` + `AZURE_AI_MODEL_DEPLOYMENT_NAME`) uses Managed Identity — no GitHub token; otherwise the harness uses the Copilot CLI's GitHub session. Bridging the toolbox and downloading skills both need `FOUNDRY_PROJECT_ENDPOINT` and `Foundry User` RBAC on the project.
 
 ### Observability — send agent execution telemetry to Application Insights (OpenTelemetry)
 
-The Copilot SDK / CLI emits its own OpenTelemetry `gen_ai` spans (`invoke_agent` / `chat` / `execute_tool`, [GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)) — **off unless** the `CopilotClient` is built with a `TelemetryConfig`. The CLI exports over **OTLP**, and Application Insights does not ingest raw OTLP from the child process, so route it through an [OpenTelemetry Collector](https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-add-modify?tabs=python#send-telemetry-using-the-opentelemetry-collector) configured with the Azure Monitor exporter.
+The Copilot harness (`github-copilot-sdk` package) / CLI emits its own OpenTelemetry `gen_ai` spans (`invoke_agent` / `chat` / `execute_tool`, [GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)) — **off unless** the `CopilotClient` is built with a `TelemetryConfig`. The CLI exports over **OTLP**, and Application Insights does not ingest raw OTLP from the child process, so route it through an [OpenTelemetry Collector](https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-add-modify?tabs=python#send-telemetry-using-the-opentelemetry-collector) configured with the Azure Monitor exporter.
 
 Build the client with a `TelemetryConfig` ([`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py) `_copilot_telemetry()`):
 
@@ -161,14 +161,25 @@ telemetry = TelemetryConfig(otlp_endpoint=os.environ["OTEL_EXPORTER_OTLP_ENDPOIN
 client = CopilotClient(telemetry=telemetry)  # the CLI now exports its own spans over OTLP
 ```
 
-Install the Python OTel API for the SDK with `pip install copilot-sdk[telemetry]`, and point `OTEL_EXPORTER_OTLP_ENDPOINT` at an OpenTelemetry Collector running the Azure Monitor exporter (the Collector holds the App Insights connection string).
+Install the Python OTel API for the harness package with `pip install copilot-sdk[telemetry]`, and point `OTEL_EXPORTER_OTLP_ENDPOINT` at an OpenTelemetry Collector running the Azure Monitor exporter (the Collector holds the App Insights connection string).
 
 | Env var | Default | Purpose |
 | --- | --- | --- |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | unset | Copilot SDK/CLI → OTLP Collector endpoint (e.g. `http://localhost:4318`). |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | unset | Copilot harness/CLI → OTLP Collector endpoint (e.g. `http://localhost:4318`). |
 | `ENABLE_SENSITIVE_DATA` | `false` | Capture prompts, completions, and tool args. **Dev/test only.** |
 
 > The Collector authenticates to Application Insights with its **managed identity** (assign **Monitoring Metrics Publisher** on the resource) — no instrumentation key on the data plane. Inspect the trace in Application Insights → **Transaction search** / the **Application map**.
+
+## Consume the toolbox from a prompt agent with the Copilot harness
+
+A **prompt agent with the Microsoft Copilot harness** (`kind: prompt`, `harness.type: microsoft_copilot_preview`, **preview**) consumes the same toolbox without the `McpBridge`, `CopilotClient` or any agent code. Foundry attaches the toolbox for you:
+
+- Declare the toolbox as a sibling `azure.ai.toolbox` service and list its key under the agent's `toolboxes:` (and in `uses:` for deployment order). Skills come from the agent's top-level `skills:` list, each **pinned to an immutable version stored in the agent version**; unlike a hosted agent, promoting a skill/toolbox `default_version` does not reach it until you deploy a new agent version.
+- Only **toolbox-compatible** tools are available; Foundry Memory and Bing/SharePoint grounding are not supported on this shape.
+- Grant the agent identity (`instance_identity.principal_id`, available only after the agent exists) **Foundry User** at project scope as a post-deploy step, then test from a **new conversation**.
+- Verify with `azd ai agent show --output json` (pinned skill version, versioned toolbox MCP URL) rather than `tools/list` against a bridge.
+
+The `azure.yaml` shape, the harness tools, RBAC deltas and the full verification checklist are in [`foundry-prompt-agent-copilot-harness.md`](foundry-prompt-agent-copilot-harness.md). Use the bridge-based path above only for hosted agents.
 
 ## Skills & tools (MCP) lifecycle across the loop
 
@@ -178,7 +189,7 @@ When the spec includes agent skills, MCP-server tools, or grounding connections,
 
 1. Create each skill as `./skills/<skill-name>/SKILL.md` in the repo as an authoring artifact. The agent-skill format is a YAML front-matter block with `name` (unquoted, lowercase/hyphen) and `description`, and a Markdown body holding the instructions.
 2. Build each **MCP server** the agent depends on (FastMCP / streamable HTTP) - or identify the existing ones it calls - and reference them by connection, never by hardcoded URL or secret. Register Foundry IQ / CognitiveSearch grounding the same way: as a toolbox connection/tool, not as direct Search client code.
-3. Build the hosted agent with the **GitHub Copilot SDK** by default. Use **MAF** only when explicitly requested or clearly needed for graph/workflow orchestration. Skill content and MCP tools are registered and wired in the verify stage, not bundled in the agent image.
+3. Build the hosted agent with the **Microsoft Copilot harness** (`github-copilot-sdk` package) by default. Use **MAF** only when explicitly requested or clearly needed for graph/workflow orchestration, or a **prompt agent with the Copilot harness** (preview) when the runtime selection rule in `SKILL.md` chooses it (no agent code to build; the skill list and toolbox are declared in `azure.yaml`). Skill content and MCP tools are registered and wired in the verify stage, not bundled in the agent image.
 
 **Verify stage - register on Foundry, then wire the agent (after `azd provision`)**
 
@@ -186,8 +197,8 @@ When the spec includes agent skills, MCP-server tools, or grounding connections,
 5. **Create & version** each skill on the Foundry project with `azd ai skill create <name> --file ./skills/<name>/SKILL.md --no-prompt` for the first version and `azd ai skill update <name> --file ./skills/<name>/SKILL.md --no-prompt` for later versions. Use `azd ai skill update <name> --set-default-version <version> --no-prompt` to roll forward/back without uploading new content.
 6. **Register & version** each **MCP server the agent uses as a tool** on the Foundry project (its MCP endpoint + auth as a connection-backed tool), keyless via managed identity + RBAC.
 7. **Attach** the versioned skill references, MCP-server tools, and Foundry IQ grounding connection/tool to a Foundry **toolbox** version and promote that toolbox version to `default_version` - one governed toolbox carries all runtime capabilities.
-8. **Wire the agent** - for the default **Copilot SDK** agent, initialize the `CopilotClient` session with `skill_directories` pointing to the runtime temp skills directory populated from Foundry Skills API, and point tool discovery at the **toolbox MCP endpoint** so tools and grounding resolve from the governed toolbox instead of raw server URLs or direct Search clients. Reference: [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py).
-9. **Verify discovery** - confirm the toolbox endpoint exposes the expected tools (`tools/list`) and that the hosted agent logs show skills downloaded to temp, not bundled from the source tree (header `Foundry-Features: Toolboxes=V1Preview`).
+8. **Wire the agent** - for the default **hosted Copilot harness** agent, initialize the `CopilotClient` session with `skill_directories` pointing to the runtime temp skills directory populated from Foundry Skills API, and point tool discovery at the **toolbox MCP endpoint** so tools and grounding resolve from the governed toolbox instead of raw server URLs or direct Search clients. Reference: [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py). For a **prompt agent with the Copilot harness**, reference the pinned skill versions in `skills:` and the toolbox in `toolboxes:` instead (see [`foundry-prompt-agent-copilot-harness.md`](foundry-prompt-agent-copilot-harness.md)).
+9. **Verify discovery** - confirm the toolbox endpoint exposes the expected tools (`tools/list`) and that the hosted agent logs show skills downloaded to temp, not bundled from the source tree (header `Foundry-Features: Toolboxes=V1Preview`). For a prompt agent, confirm the active agent version pins the expected skill version(s) and the versioned toolbox URL.
 
 This keeps **skills, MCP tools, and Foundry IQ grounding** versioned, auditable, and updatable without rebuilding the agent image: re-version skills with `azd ai skill`, promote the skill/toolbox `default_version`, and the agent downloads skills to temp and resolves tools/grounding from the toolbox on its next session.
 
@@ -195,9 +206,9 @@ This keeps **skills, MCP tools, and Foundry IQ grounding** versioned, auditable,
 
 1. Create/update skills with `azd ai skill create/update`, confirm with `azd ai skill list/show`, and use `--set-default-version` for rollback/roll-forward without uploading new content.
 2. Create the toolbox + initial version from a `--from-file` JSON/YAML (`azd ai toolbox create <name> --from-file ...`); confirm its connections already exist and capture the emitted `TOOLBOX_<NAME>_MCP_ENDPOINT`.
-3. Consume the toolbox **by default** — bridge its MCP endpoint to expose tools and grounding to the Copilot session and download its skills into the runtime temp directory (no source `skills/` folder in the agent image); re-version on Foundry and promote the new toolbox/skill default to roll out with no rebuild.
+3. Consume the toolbox **by default** — for a hosted agent, bridge its MCP endpoint to expose tools and grounding to the Copilot harness session and download its skills into the runtime temp directory (no source `skills/` folder in the agent image); re-version on Foundry and promote the new toolbox/skill default to roll out with no rebuild. For a prompt agent, attach it with `toolboxes:` and pin skills in `skills:`, then deploy a new agent version to roll out a change.
 4. Validate (`azd ai agent run` + `azd ai agent invoke --local`), then `azd provision && azd deploy`.
-5. Export agent execution telemetry via OpenTelemetry — build the `CopilotClient` with a `TelemetryConfig` so the SDK/CLI emits its `invoke_agent` / `chat` / `execute_tool` spans over OTLP; route them through a Collector and confirm they appear in Application Insights Transaction search.
+5. Export agent execution telemetry via OpenTelemetry (hosted agents; a prompt agent uses Foundry tracing instead) — build the `CopilotClient` with a `TelemetryConfig` so the harness/CLI emits its `invoke_agent` / `chat` / `execute_tool` spans over OTLP; route them through a Collector and confirm they appear in Application Insights Transaction search.
 
 ## Source
 

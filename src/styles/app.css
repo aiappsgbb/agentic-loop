@@ -2480,12 +2480,12 @@
   height: 34px;
   object-fit: contain;
 }
-.architecture-brand-copilot-sdk {
+.architecture-brand-copilot-harness {
   width: 36px;
   height: 36px;
   fill: currentColor;
 }
-.architecture-brand-hosted-agent,
+.architecture-brand-foundry-agent,
 .architecture-brand-foundry-models {
   width: 42px;
   height: 42px;
@@ -2537,7 +2537,7 @@
   gap: 6px;
   /* Span the full inner width of the spine node: pull left under the
      54px brand icon + 12px flex gap so the badge lines up with the
-     outer Hosted Agent box on both edges. */
+     outer Foundry Agent box on both edges. */
   width: calc(100% + 66px);
   margin-left: -66px;
   margin-top: 6px;
@@ -2716,6 +2716,10 @@
 .architecture-configurator .architecture-system-flow {
   grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) 76px minmax(0, 1fr);
 }
+.architecture-runtime-option {
+  margin: 12px 0 0 calc((100% - 140px) / 3 + 64px);
+  width: calc((100% - 140px) / 3);
+}
 .architecture-choice {
   position: relative;
   display: block;
@@ -2867,6 +2871,7 @@
     grid-template-columns: 1fr;
   }
   .architecture-configurator .architecture-system-flow { grid-template-columns: 1fr; }
+  .architecture-runtime-option { width: auto; margin-left: 0; }
   .architecture-configurator .architecture-foundation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .architecture-model-connector {
     justify-self: center;

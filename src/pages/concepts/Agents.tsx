@@ -99,6 +99,11 @@ const HOSTED_RUNTIME: [string, string][] = [
   ['Session boundary', 'Runs each session in an isolated sandbox so state persists without leaking across users.'],
 ];
 
+const PROMPT_AGENT: [string, string, string][] = [
+  ['Changes', 'No code, no container', 'Foundry operates the Copilot harness and its sandbox. You declare instructions, skills, and tools; there is no Dockerfile, hosted-agent protocol, or orchestration code. Skills are pinned by immutable version in each agent version.'],
+  ['Stays', 'Same platform contract', 'The agent is invoked through the Responses API on its agent endpoint with a conversation, keeps its own Microsoft Entra agent identity, and is traced by Foundry. Tools still come from a toolbox or declared function tools.'],
+];
+
 const DESIGN_RULES = [
   {
     icon: <Workflow size={18} />,
@@ -318,6 +323,36 @@ code_configuration:
         </p>
       </section>
 
+      <section className="concept-section">
+        <div className="section-eyebrow">Foundry prompt agents</div>
+        <h2>Prompt agents with the Copilot harness (preview)</h2>
+        <p className="lede">
+          The managed alternative to a hosted agent. Instead of shipping code, you declare a prompt agent with <code>kind: prompt</code> and <code>harness.type: microsoft_copilot_preview</code>, and Foundry runs the Microsoft Copilot harness for you. Use it when instructions, skills, and tools are enough; stay hosted when you need custom code, protocols, or GA-only commitments. The harness is chosen when the agent is created and cannot be switched later.
+        </p>
+        <div className="phase-grid">
+          {PROMPT_AGENT.map(([label, title, text]) => (
+            <div className="phase-card" key={label}>
+              <span className="phase-num">{label}</span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="code-sample" style={{ marginTop: 18 }}>
+          <div className="code-sample-head"><Code2 size={13} /> azure.yaml</div>
+          <pre>{`services:
+  support-agent:
+    host: azure.ai.agent
+    kind: prompt
+    harness:
+      type: microsoft_copilot_preview
+    skills: [support-skill]`}</pre>
+        </div>
+        <p className="lede agent-source-note">
+          Source: <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness" target="_blank" rel="noreferrer">Use tools and skills with the Microsoft Copilot harness</a>.
+        </p>
+      </section>
+
       <div className="callout">
         <div className="ic"><Lightbulb size={20} /></div>
         <div>
@@ -344,7 +379,7 @@ code_configuration:
         <div className="ic"><Bot size={20} /></div>
         <div>
           <h3>How Foundry frames a production-ready agent.</h3>
-          <p>A model-backed reasoning service, a declarative or code-based runtime with instructions, skills, tools, state, and policies, a governed actor with identity, schemas, tracing, and evals, and a composable unit that can run alone, call tools, or collaborate with other agents.</p>
+          <p>A model-backed reasoning service, a declarative or code-based runtime with instructions, skills, tools, state, and policies, a governed actor with identity, schemas, tracing, and evals, and a composable unit that can run alone, call tools, or collaborate with other agents. On Foundry, the declarative runtime is a prompt agent and the code-based runtime is a hosted agent; the Microsoft Copilot harness runs in either.</p>
         </div>
       </div>
     </>

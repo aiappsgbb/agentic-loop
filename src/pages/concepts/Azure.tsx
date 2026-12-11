@@ -11,11 +11,11 @@ const BLOCKS = [
     icon: Boxes,
     name: 'Azure Container Apps',
     short: 'Frontend and backend hosting, separate from the Foundry agent runtime',
-    body: `Azure Container Apps (ACA) hosts the web frontend and backend API around your Foundry hosted agent. It is selected by default in a new workshop but remains removable. Removing it means agreeing an alternative app-hosting target before deployment, not silently restoring it from a playbook example.`,
+    body: `Azure Container Apps (ACA) hosts the web frontend and backend API around your Foundry agent. It is selected by default in a new workshop but remains removable. Removing it means agreeing an alternative app-hosting target before deployment, not silently restoring it from a playbook example.`,
     bullets: [
       'Containerized frontend and backend with managed scaling and revisions',
       'Validate ingress, streaming, health checks and managed-identity access',
-      'The agent stays on Foundry Hosted Agents, not on ACA',
+      'The agent stays on Foundry (hosted or prompt agent), not on ACA',
       'Review environment, networking and cost before approved deployment',
     ],
     links: {

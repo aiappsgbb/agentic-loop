@@ -55,7 +55,7 @@ export default function SkillsCatalog() {
         <div className="page-eyebrow">Skills catalog · Reference</div>
         <h1>Agent Skills that powers the Agentic Loop.</h1>
         <p className="lede">
-          Browse the skills that GitHub Copilot use on the <strong>build</strong> phase and that Microsoft Foundry hosted agents use on the <strong>run</strong> phase. One consistent contract, two sides of the loop.
+          Browse the skills that GitHub Copilot use on the <strong>build</strong> phase and that Microsoft Foundry agents (hosted agents or prompt agents with the Copilot harness) use on the <strong>run</strong> phase. One consistent contract, two sides of the loop.
         </p>
       </div>
 

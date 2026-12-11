@@ -8,9 +8,9 @@ This playbook builds a **Product Launch Command Center** for a fictional bicycle
 
 **Use when:** A business workflow needs specialized agents built with different frameworks to collaborate through governed contracts.
 
-**Core tech stack:** Microsoft Agent Framework, GitHub Copilot SDK, Foundry Hosted Agents, Foundry Skills API, A2A, Foundry Models
+**Core tech stack:** Microsoft Agent Framework, Microsoft Copilot harness, Foundry Hosted Agents, Foundry Skills API, A2A, Foundry Models
 
-The **MAF launch orchestrator** owns the graph and fan-out/fan-in workflow. It calls a **Copilot SDK market-research agent** over Foundry A2A and two MAF specialists: a pricing analyst and a launch-risk reviewer. The Copilot SDK specialist must use the `launch-research-synthesizer` skill, which is authored locally, versioned through the Foundry Skills API, promoted to `default_version`, and downloaded into its runtime skill directory.
+The **MAF launch orchestrator** owns the graph and fan-out/fan-in workflow. It calls a **Microsoft Copilot harness market-research agent** over Foundry A2A and two MAF specialists: a pricing analyst and a launch-risk reviewer. The Copilot harness specialist must use the `launch-research-synthesizer` skill, which is authored locally, versioned through the Foundry Skills API, promoted to `default_version`, and downloaded into its runtime skill directory.
 
 The playbook is organized in three chapters:
 
@@ -29,7 +29,7 @@ flowchart LR
   User[Product manager] --> App[Launch workspace]
   App --> Planner[MAF launch orchestrator]
   Planner --> Budget[Budget and turn guard]
-  Planner -->|A2A| Research[Copilot SDK market-research agent]
+  Planner -->|A2A| Research[Copilot harness market-research agent]
   Planner --> Pricing[MAF pricing analyst]
   Planner --> Risk[MAF launch-risk reviewer]
   Research --> Skill[launch-research-synthesizer skill]
@@ -55,23 +55,27 @@ flowchart LR
 | Frontend | React + Vite on Azure Container Apps | Simple surface to submit tasks and watch hand-offs. |
 | Backend API | Python + FastAPI on Azure Container Apps | Hosts the orchestration entrypoint and session state. |
 | Orchestrator | Microsoft Agent Framework workflow | Owns the graph, fan-out/fan-in, budgets, and structured aggregation. |
-| Market research | GitHub Copilot SDK hosted agent over A2A | Uses the governed `launch-research-synthesizer` skill for evidence synthesis. |
+| Market research | Copilot harness hosted agent over A2A | Uses the governed `launch-research-synthesizer` skill for evidence synthesis. |
 | Pricing and risk | Microsoft Agent Framework hosted agents | Produce typed pricing and risk outputs from the mock launch packet. |
 | Model | Foundry Models | Keeps model usage and capacity on the Foundry platform. |
 | Skill lifecycle | Foundry Skills API + toolbox | Versions, promotes, and distributes the research skill without baking it into the image. |
-| Agent composition | Foundry A2A | Lets the MAF orchestrator call the Copilot SDK specialist as a governed remote agent. |
+| Agent composition | Foundry A2A | Lets the MAF orchestrator call the Copilot harness specialist as a governed remote agent. |
 | Shared memory | Session/state store passed across hand-offs | Carries context so executors don't re-derive it. |
 | Observability | OpenTelemetry → Application Insights (wired via Foundry) | Per-agent traces, token usage, and hand-off spans. |
 | Infra | `azd` + Bicep (Azure Verified Modules) | Reproducible provisioning of the whole topology. |
 
+#### Runtime option: prompt agent with the Copilot harness
+
+The MAF graph orchestrator and the Foundry A2A hand-offs stay **hosted code** in this playbook. A managed **prompt agent with the Copilot harness** (**preview**) has no custom orchestration code, so it does not replace them, and this playbook does not expose the research specialist as a prompt agent behind A2A. A prompt agent can call toolbox-compatible tools (A2A is a toolbox tool type) and use the harness subagents tool, so a standalone specialist elsewhere in your solution can delegate inside its own run. Keep the hosted Copilot harness specialist while the MAF orchestrator calls it over A2A, and never switch an existing agent between shapes; create a new agent instead.
+
 **Done means:**
 
 - A single user request is decomposed by the planner and routed to the right executor(s).
-- The MAF orchestrator coordinates at least two MAF specialists and one Copilot SDK specialist.
+- The MAF orchestrator coordinates at least two MAF specialists and one Copilot harness specialist.
 - Hand-offs pass structured context, not raw chat history dumps.
 - Shared memory lets an executor build on another's output.
 - Each turn stays within its token and tool-call budget.
-- The Copilot SDK specialist downloads and follows the promoted `launch-research-synthesizer` skill version.
+- The Copilot harness specialist downloads and follows the promoted `launch-research-synthesizer` skill version.
 - Every agent, hand-off, and tool call is visible as a span in Application Insights.
 
 **Out of scope for the first build:**
@@ -191,9 +195,9 @@ Use the foundry-agentic-loop skill in SDD mode to build a Product Launch Command
 
 Use the `foundry-agentic-loop` skill and `foundry-agentic-loop-workflow`. Require spec approval and always pause before `azd up`. Confirm billable changes, run RBAC and placement preflight before creating resources, and stop on BLOCKED or ERROR. Freeze the contract in Specify and prove the minimal hosted integration before parallel work. Keep Azure settings only in `.azure/deployment-plan.md`, respect the `AGENTS.md` mode lock, and preserve evidence, `.agentic-loop/runs/` flight records and `docs/LOOP.md` lessons.
 
-Implement the orchestration as a Microsoft Agent Framework graph with a MAF launch orchestrator that fans out to three hosted specialists and aggregates typed results. The pricing analyst and launch-risk reviewer must also be MAF agents. The market-research specialist must be a separate GitHub Copilot SDK hosted agent exposed to the orchestrator through Foundry A2A. Do not combine MAF and Copilot SDK inside one agent.
+Implement the orchestration as a Microsoft Agent Framework graph with a MAF launch orchestrator that fans out to three hosted specialists and aggregates typed results. The pricing analyst and launch-risk reviewer must also be MAF agents. The market-research specialist must be a separate Foundry hosted agent with the Microsoft Copilot harness, exposed to the orchestrator through Foundry A2A. Do not combine MAF and the Copilot harness inside one agent.
 
-Create a realistic mock launch packet under data/northstar-aurora-launch with product specifications, customer interview excerpts, competitor snapshots, pricing assumptions, channel constraints, and a seed risk register. Author skills/launch-research-synthesizer/SKILL.md to instruct the Copilot SDK specialist how to rank evidence, separate facts from assumptions, cite mock source files, and produce the typed research hand-off. Create an immutable version through the Foundry Skills API, promote it to default_version, attach it to the research toolbox, and download the governed copy into the Copilot SDK agent's writable runtime skill directory before each session. Include evals that prove the skill was loaded and followed.
+Create a realistic mock launch packet under data/northstar-aurora-launch with product specifications, customer interview excerpts, competitor snapshots, pricing assumptions, channel constraints, and a seed risk register. Author skills/launch-research-synthesizer/SKILL.md to instruct the Copilot harness specialist how to rank evidence, separate facts from assumptions, cite mock source files, and produce the typed research hand-off. Create an immutable version through the Foundry Skills API, promote it to default_version, attach it to the research toolbox, and download the governed copy into the Copilot harness agent's writable runtime skill directory before each session. Include evals that prove the skill was loaded and followed.
 
 Cap tokens, tool calls, and A2A calls per launch run. Include a trace view for the MAF workflow, every specialist, A2A hand-offs, skill name/version, toolbox calls, and final aggregation.
 ```
@@ -210,15 +214,15 @@ Use these recommended answers if Copilot asks clarifying questions:
 |---|---|
 | Topology | Planner-executor with explicit hand-offs. |
 | Orchestrator | MAF graph workflow with fan-out/fan-in and typed state. |
-| Specialists | Copilot SDK market research; MAF pricing; MAF launch risk. |
-| Cross-framework call | Foundry A2A from the MAF orchestrator to the Copilot SDK agent. |
-| Runtime skill | `launch-research-synthesizer`, consumed only by the Copilot SDK specialist. |
+| Specialists | Copilot harness market research; MAF pricing; MAF launch risk. |
+| Cross-framework call | Foundry A2A from the MAF orchestrator to the Copilot harness agent. |
+| Runtime skill | `launch-research-synthesizer`, consumed only by the Copilot harness specialist. |
 | Mock data | Committed Northstar Aurora launch packet; no external market API. |
 | Shared state | Session-scoped shared memory passed across hand-offs. |
 | Budget control | Per-turn token and tool-call caps with a guard that stops runaway loops. |
 | Tools | MCP servers published through a Foundry toolbox. |
 
-When the skill finishes, review `docs/spec.md` for these must-have requirements: MAF orchestration graph, two MAF specialists, one Copilot SDK A2A specialist, typed hand-offs, mock launch packet, per-run budget guard, Foundry Skills API lifecycle, runtime skill download, and end-to-end tracing.
+When the skill finishes, review `docs/spec.md` for these must-have requirements: MAF orchestration graph, two MAF specialists, one Copilot harness A2A specialist, typed hand-offs, mock launch packet, per-run budget guard, Foundry Skills API lifecycle, runtime skill download, and end-to-end tracing.
 
 ---
 
@@ -234,7 +238,7 @@ The deployment plan should include:
 
 | Section | What good looks like |
 |---|---|
-| Resource graph | Foundry project, MAF orchestrator, two MAF specialists, Copilot SDK specialist, A2A endpoint, toolbox, skill version, models, identity, Application Insights, ACA apps. |
+| Resource graph | Foundry project, MAF orchestrator, two MAF specialists, Copilot harness specialist, A2A endpoint, toolbox, skill version, models, identity, Application Insights, ACA apps. |
 | RBAC | Least-privilege roles for Foundry, telemetry, and any state store. |
 | Orchestration | MAF fan-out/fan-in graph, A2A call, typed state, hand-off schemas, and aggregation strategy. |
 | Budget | Token and tool-call caps per turn, plus the guard's stop behavior. |
@@ -264,7 +268,7 @@ Expected generated artifacts:
 │   ├── backend/                  # orchestration entrypoint + session state
 │   └── agents/
 │       ├── launch-orchestrator/  # MAF workflow + aggregation
-│       ├── market-research/      # Copilot SDK + A2A + governed skill
+│       ├── market-research/      # Copilot harness + A2A + governed skill
 │       ├── pricing-analyst/      # MAF specialist
 │       └── launch-risk/          # MAF specialist
 ├── skills/
@@ -278,7 +282,7 @@ Expected generated artifacts:
 The implementation should wire:
 
 1. **MAF workflow** — the orchestrator fans out to pricing, risk, and market research, then aggregates typed results.
-2. **Heterogeneous agents** — pricing and risk use MAF; market research uses Copilot SDK and is called over A2A.
+2. **Heterogeneous agents** — pricing and risk use MAF; market research uses the Copilot harness and is called over A2A.
 3. **Governed skill** — create and promote `launch-research-synthesizer` through the Foundry Skills API, attach it to the toolbox, and download it before the Copilot session starts.
 4. **Hand-offs and state** — pass typed launch evidence, pricing, and risk objects rather than raw chat history.
 5. **Budget and telemetry** — cap tokens/tool/A2A calls and trace every agent, skill version, hand-off, and aggregation.
@@ -303,7 +307,7 @@ Validate locally against real Azure dependencies.
 | Test | Action | Expected result |
 |---|---|---|
 | Decomposition | Submit the Aurora launch packet. | MAF orchestrator fans out to all three specialists. |
-| Cross-framework | Inspect the market-research call. | MAF invokes the Copilot SDK agent through A2A. |
+| Cross-framework | Inspect the market-research call. | MAF invokes the Copilot harness agent through A2A. |
 | Skill use | Ask for evidence-backed positioning. | Trace shows the promoted `launch-research-synthesizer` version and cited mock files. |
 | MAF specialists | Inspect pricing and risk outputs. | Both are typed results from MAF agents. |
 | Hand-off | Inspect the payload passed to an executor. | Structured context, not a raw chat dump. |
@@ -325,10 +329,10 @@ Deploy after local verification passes.
 Deployment readiness checklist:
 
 - [ ] Each hosted agent has a valid `agent.yaml` and, where used, `code_configuration`.
-- [ ] MAF orchestrator calls the Copilot SDK specialist through a verified A2A endpoint.
+- [ ] MAF orchestrator calls the Copilot harness specialist through a verified A2A endpoint.
 - [ ] Pricing and risk specialists are MAF agents with typed contracts.
 - [ ] `launch-research-synthesizer` has an immutable Foundry skill version, promoted `default_version`, and rollback target.
-- [ ] Copilot SDK startup downloads the governed skill into a writable runtime directory and configures `skill_directories`.
+- [ ] Copilot harness startup downloads the governed skill into a writable runtime directory and configures `skill_directories`.
 - [ ] Budget guard limits are set from configuration, not hardcoded.
 - [ ] `.agentignore` and per-service `.dockerignore` exclude local build artifacts.
 - [ ] Container app names respect the 32-character Azure Container Apps limit.
@@ -352,7 +356,7 @@ After approved deployment, Copilot reports the verified frontend URL. Use Explor
 
 ### Run the orchestration
 
-Open the deployed app and submit the Northstar Aurora launch packet. Confirm that the MAF workflow invokes the pricing and risk MAF agents plus the Copilot SDK research agent, the research trace names the governed skill version, and the final launch recommendation stays within budget.
+Open the deployed app and submit the Northstar Aurora launch packet. Confirm that the MAF workflow invokes the pricing and risk MAF agents plus the Copilot harness research agent, the research trace names the governed skill version, and the final launch recommendation stays within budget.
 
 ---
 
@@ -384,7 +388,7 @@ Create a small evaluation set before broad rollout.
 | Eval | Dataset shape | Pass condition |
 |---|---|---|
 | Routing accuracy | Launch request, expected specialists | MAF orchestrator selects the correct specialists. |
-| Framework boundary | Launch request, expected runtime | Research uses Copilot SDK; pricing and risk use MAF. |
+| Framework boundary | Launch request, expected runtime | Research uses the Copilot harness; pricing and risk use MAF. |
 | Skill adherence | Research task, mock evidence, expected citations | Copilot specialist follows the governed skill and cites source files. |
 | Hand-off fidelity | Task, expected context fields | Executor receives the required structured context. |
 | Answer quality | Task, reference answer | Aggregated answer matches the reference intent. |

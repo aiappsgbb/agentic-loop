@@ -23,7 +23,7 @@ The diagram must clearly separate **core vs. complementary vs. foundation**, be 
    `Foundry IQ` · `Work IQ` · `Fabric IQ` · `Toolbox` · `Evals` · `Observability`.
    (Rename the Excalidraw's "Microsoft Fabric" → Fabric IQ and "M365 + Graph" → Work IQ for a coherent story.)
 3. **Sidebar label** for the new page: **"Overview"**.
-4. **GHCP SDK** node deep-links to the **Agentic Loop concept** page (Build side) — no new dedicated card.
+4. **Microsoft Copilot Harness** node deep-links to the **Agentic Loop concept** page (Build side) — no new dedicated card.
 
 ## 3. Information architecture
 
@@ -41,8 +41,8 @@ matching existing card (e.g. `#frontier-models`, `#identity`, `#observability`).
 ## 4. The diagram — three visual weights (progressive disclosure)
 
 - **Spine (dominant, center, drawn as the loop):**
-  `GitHub Copilot SDK` → `Hosted Agent (Foundry)` → `Foundry Model` → (loop back).
-  This is "what every solution has."
+  `Microsoft Copilot Harness` → `Foundry Agent (Hosted Agent or Prompt Agent)` → `Foundry Model` → (loop back).
+  This is "what every solution has." The Foundry Agent is a hosted agent by default; the optional **Prompt Agent** building block (preview) explicitly switches it to a managed prompt agent with the Copilot harness.
 - **Complementary ring (secondary, around the spine):**
   `Foundry IQ` · `Work IQ` · `Fabric IQ` · `Toolbox` · `Evals` · `Observability`.
   "Add what your scenario needs."
@@ -74,8 +74,8 @@ Teaser CTA → `/concepts/platform` (Overview). Overview boxes → individual ca
 
 | Diagram box | Target |
 |---|---|
-| GitHub Copilot SDK | `/concepts/agentic-loop` (Build side) |
-| Hosted Agent | `/concepts/agents` or `/concepts/platform/foundry` |
+| Microsoft Copilot Harness | `/concepts/agentic-loop` (Build side) |
+| Foundry Agent (Hosted Agent / Prompt Agent) | `/concepts/agents` or `/concepts/platform/foundry` |
 | Foundry Model | `/concepts/platform/foundry#frontier-models` |
 | Foundry IQ | `/concepts/platform/foundry#knowledge` |
 | Toolbox | `/concepts/tools` |

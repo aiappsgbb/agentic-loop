@@ -1,12 +1,12 @@
 # Plan: Customer workshop entry and playbook reuse
 
-> Historical plan, not the current runtime contract. The SDK preparation proposal was superseded by client-side preparation, and the Kratos reference integration has been removed. See [the workshop guide](workshop-guide.md) for the implemented flow.
+> Historical plan, not the current runtime contract. The Copilot harness (SDK) preparation proposal was superseded by client-side preparation, and the Kratos reference integration has been removed. See [the workshop guide](workshop-guide.md) for the implemented flow.
 
 Date: 2026-10-02
 Repository: aiappsgbb/agentic-loop
 Status: Historical implementation handover; workshop preparation requirements superseded on 2026-10-07
 
-> **Current scope:** Workshop preparation is entirely client-side, using curated catalog matching and manual gap decisions. The local companion, GitHub Copilot SDK preparation runtime, AI proposals and analysis endpoint have been removed. The SDK section, adapter phases, AI acceptance criteria and runtime validation below are historical records, not current requirements. Use [the current specification](spec.md#47-client-side-customer-workshop-preparation) and [facilitator guide](workshop-guide.md) for implementation. SDK guidance for the apps built from the prompt is unchanged.
+> **Current scope:** Workshop preparation is entirely client-side, using curated catalog matching and manual gap decisions. The local companion, Microsoft Copilot harness (formerly GitHub Copilot SDK) preparation runtime, AI proposals and analysis endpoint have been removed. The Copilot harness section, adapter phases, AI acceptance criteria and runtime validation below are historical records, not current requirements. Use [the current specification](spec.md#47-client-side-customer-workshop-preparation) and [facilitator guide](workshop-guide.md) for implementation. Copilot harness guidance for the apps built from the prompt is unaffected by this plan; see the current playbooks and specification.
 
 ## Objective
 
@@ -24,7 +24,7 @@ The governing principle is **reuse first; generate only what is missing**.
 4. Begin with a customer brief or an industry example. Capabilities, building blocks, and patterns remain available, but must not be mandatory first decisions.
 5. Prefer an existing playbook when it adequately covers the brief. Explain the match and adapt only customer-specific scope.
 6. For a partial match, reuse the relevant guidance and use AI only for the missing parts.
-7. For no suitable match, use GitHub Copilot SDK to propose capabilities, building blocks, and candidate patterns from the brief, then follow the same validation/specification/prompt/build flow.
+7. For no suitable match, use the Microsoft Copilot harness to propose capabilities, building blocks, and candidate patterns from the brief, then follow the same validation/specification/prompt/build flow.
 8. Do not regenerate a complete solution approach through AI for every brief. AI can assist matching when necessary, but a strong playbook match must not trigger unnecessary gap-generation or bypass maintained guidance.
 9. Suggestions are reviewable. The SE can accept, edit, or remove them. Candidate patterns are provisional until scope and constraints are validated.
 10. No playbook match is a catalog-coverage result, not proof of technical infeasibility. Unclear requirements and unsupported capabilities need explicit clarification or a surfaced gap.
@@ -46,7 +46,7 @@ The parent inspected the source and a saved home-page screenshot. Source is auth
 - `inferRequirementsFromSelections` uses mappings and regex hints; current recommendations have no explicit coverage state, primary role, reason, or gap model.
 - `GreenfieldBuilder` computes related guides separately from the advisor package, risking inconsistent displayed recommendations.
 - `MakeItRealModal` crafts its own short `specPrompt`, rather than consuming the complete `advisorPackage.copilotPrompt`. Validate that approved scope and decisions survive this hand-off.
-- The inspected `package.json` has React/Vite/TypeScript, build and lint scripts, but no Copilot SDK dependency or test script. Check the actual worktree before deciding what minimal additions are needed.
+- The inspected `package.json` has React/Vite/TypeScript, build and lint scripts, but no Copilot harness (SDK) dependency or test script. Check the actual worktree before deciding what minimal additions are needed.
 
 ## User experience
 
@@ -183,9 +183,9 @@ Use one shared recommendation model across the library, scenarios, Launchpad, sc
 - All accepted decisions must carry into the same structured workshop state.
 - Avoid duplicate ranking logic in `links.ts`, `advisor.ts`, and `GreenfieldBuilder`.
 
-## GitHub Copilot SDK integration
+## Microsoft Copilot harness integration
 
-The user explicitly selected GitHub Copilot SDK for gap/no-match interpretation. Do not replace it with direct model calls or hardcoded generated-looking responses.
+The user explicitly selected the Microsoft Copilot harness (then named GitHub Copilot SDK) for gap/no-match interpretation. Do not replace it with direct model calls or hardcoded generated-looking responses.
 
 ### Runtime boundary
 
@@ -217,7 +217,7 @@ The adapter should:
 - Dispose sessions/clients and use bounded requests/concurrency. Ignore stale responses when the brief changes.
 - Keep customer text out of analytics/logs by default.
 
-SDK documentation verified during planning:
+SDK documentation verified during planning (the Copilot harness `github-copilot-sdk` package family):
 
 - https://github.com/github/copilot-sdk
 - https://github.com/github/copilot-sdk/blob/main/docs/setup/bundled-cli.md
@@ -289,7 +289,7 @@ Depends on all implementation phases.
 3. An SE can start from a customer brief without first choosing a playbook, capabilities, or runtime architecture.
 4. A strong documented match reuses maintained guidance; it does not call gap-generation unnecessarily.
 5. Partial matches clearly preserve covered requirements and use AI only for identified gaps.
-6. No-match requests use the real GitHub Copilot SDK to produce reviewable structured suggestions when configured.
+6. No-match requests use the real Microsoft Copilot harness to produce reviewable structured suggestions when configured.
 7. Missing service/auth/runtime is surfaced explicitly. Failed retrieval is not called "no match."
 8. Accepted and manually edited capabilities, building blocks, candidate patterns, constraints, exclusions, and criteria appear accurately in the reviewed spec and final copied prompt.
 9. Editing upstream scope cannot leave an apparently current downstream approval.

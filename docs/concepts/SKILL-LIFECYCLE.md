@@ -61,6 +61,8 @@ For hosted agents, default to:
 
 Do not let each agent clone arbitrary public repositories at runtime.
 
+Prompt agents with the Copilot harness (preview) differ: they pin an immutable skill version in the agent's `skills` list, stored in each agent version, so promoting a skill needs a new agent version rather than a `default_version` change.
+
 ---
 
 ## Versioning and updates 🔁
@@ -119,7 +121,7 @@ The same `SKILL.md` can serve both, but governance expectations differ.
 
 | Dimension | Local agent surfaces | Hosted Foundry runtimes |
 |---|---|---|
-| Examples | GitHub Copilot CLI, Claude Code, Cursor, local IDE agents. | Foundry Hosted Agents, MAF/GHCP SDK agents, hosted coding agents. |
+| Examples | GitHub Copilot CLI, Claude Code, Cursor, local IDE agents. | Foundry Hosted Agents, MAF/Copilot harness agents, prompt agents with the Copilot harness (preview), hosted coding agents. |
 | Purpose | Authoring, prototyping, debugging. | Shared, governed runtime execution. |
 | Delivery | Local file, Copilot plugin, APM install. | Foundry SkillVersion, Toolbox/MCP, or pinned direct download. |
 | Identity | Interactive user/session. | Agent identity, managed identity, or delegated user flow. |
@@ -239,6 +241,8 @@ That is enough for the first operating model. Avoid building a large bespoke reg
 5. For production hosted agents, pin either:
    - the toolbox version with skill version references; or
    - the direct downloaded `SkillVersion`.
+
+   For a prompt agent with the Copilot harness (preview), pin the `SkillVersion` in the agent's `skills`.
 6. Emit the minimal telemetry contract.
 7. Add API Center later if discoverability across many teams becomes a real problem.
 

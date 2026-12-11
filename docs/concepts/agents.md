@@ -143,6 +143,27 @@ code_configuration:
 
 Source: [Foundry hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents), [ContainerAgent schema](https://raw.githubusercontent.com/microsoft/AgentSchema/refs/heads/main/schemas/v1.0/ContainerAgent.yaml), and the `azd ai agent` file layout reference.
 
+## Prompt agents with the Copilot harness (preview)
+
+The managed alternative to a hosted agent. Instead of shipping code, you declare a prompt agent with `kind: prompt` and `harness.type: microsoft_copilot_preview`, and Foundry runs the Microsoft Copilot harness for you. Use it when instructions, skills, and tools are enough; stay hosted when you need custom code, protocols, or GA-only commitments. The harness is chosen when the agent is created and cannot be switched later.
+
+| Aspect | Detail |
+| --- | --- |
+| **What changes: no code, no container** | Foundry operates the Copilot harness and its sandbox. You declare instructions, skills, and tools; there is no Dockerfile, hosted-agent protocol, or orchestration code. Skills are pinned by immutable version in each agent version. |
+| **What stays: the platform contract** | The agent is invoked through the Responses API on its agent endpoint with a conversation, keeps its own Microsoft Entra agent identity, and is traced by Foundry. Tools still come from a toolbox or declared function tools. |
+
+```yaml
+services:
+  support-agent:
+    host: azure.ai.agent
+    kind: prompt
+    harness:
+      type: microsoft_copilot_preview
+    skills: [support-skill]
+```
+
+Source: [Use tools and skills with the Microsoft Copilot harness](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness).
+
 ## Production design rules
 
 - Start with the simplest viable pattern. Use a direct model call or workflow when the path is fixed.
@@ -162,4 +183,4 @@ For this site, a production-ready agent should be framed as:
 - A governed actor with identity, permissions, tool schemas, tracing, and evaluations.
 - A composable unit that can run alone, call tools, or collaborate with other agents.
 
-Microsoft Foundry supports this through prompt agents, hosted agents, the Responses API, platform tools, observability, identity, publishing, and enterprise controls.
+Microsoft Foundry supports this through prompt agents, hosted agents, the Microsoft Copilot harness in either shape (a code-based hosted agent, or a managed prompt agent in preview), the Responses API, platform tools, observability, identity, publishing, and enterprise controls.

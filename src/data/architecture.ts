@@ -1,12 +1,12 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   BarChart3, BookOpen, Brain, Building2, Database, Eye, GraduationCap, Headphones, ImageIcon, MessagesSquare, Network,
-  Activity, Boxes, Globe, Plug, SlidersHorizontal, Sparkles, ShieldCheck, UserCheck, Users, Volume2, Waypoints, Wrench,
+  Activity, Boxes, Bot, Globe, Plug, SlidersHorizontal, Sparkles, ShieldCheck, UserCheck, Users, Volume2, Waypoints, Wrench,
 } from 'lucide-react';
 
 export type ArchitectureSelectionField = 'capabilities' | 'buildingBlocks';
 export type ArchitectureSelections = Record<ArchitectureSelectionField, readonly string[]>;
-export type BrandIconName = 'copilot-sdk' | 'hosted-agent' | 'foundry-models';
+export type BrandIconName = 'copilot-harness' | 'foundry-agent' | 'foundry-models';
 
 export const FOUNDRY_MODELS = {
   auto: 'Auto',
@@ -34,7 +34,7 @@ export const AGENT_CAPABILITY_OPTIONS = [
     id: 'agent-memory', label: 'Agent Memory',
     description: 'Retain approved context across sessions with Foundry memory (preview)',
     icon: Brain,
-    buildGuidance: 'Implement Agent Memory using Foundry Agent Service memory stores (preview) to retain approved context across conversations. Follow https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/memory-usage. Validate preview availability, current SDK/API support, chat and embedding model deployments, managed identity/RBAC and compatibility with the selected hosted-agent harness before implementation; do not silently switch harnesses or invent support. Create a dedicated memory store for the agent and integrate supported memory search/update operations. Derive per-user memory scope from authenticated identity on the trusted backend; never trust a client-supplied user ID or share memory across users. Confirm what may be remembered, retention/TTL and explicit remember/forget behavior; exclude secrets and sensitive data. Verify recall across separate conversations, cross-user isolation, expiration and deletion before pilot use. Confirm billable resources and any required scope changes before provisioning.',
+    buildGuidance: 'Implement Agent Memory using Foundry Agent Service memory stores (preview) to retain approved context across conversations. Follow https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/memory-usage. Validate preview availability, current SDK/API support, chat and embedding model deployments, managed identity/RBAC and compatibility with the selected agent runtime and Microsoft Copilot harness before implementation; do not silently switch runtimes or harnesses or invent support. Foundry Memory is not supported by prompt agents with the Copilot harness, so if Prompt Agent is also selected, stop and confirm a hosted agent instead. Create a dedicated memory store for the agent and integrate supported memory search/update operations. Derive per-user memory scope from authenticated identity on the trusted backend; never trust a client-supplied user ID or share memory across users. Confirm what may be remembered, retention/TTL and explicit remember/forget behavior; exclude secrets and sensitive data. Verify recall across separate conversations, cross-user isolation, expiration and deletion before pilot use. Confirm billable resources and any required scope changes before provisioning.',
   },
   { id: 'domain', label: 'Domain-Specific Agents', description: 'Use Skills for domain-specific tasks; linked to Skills above', icon: Building2 },
   { id: 'knowledge-grounding', label: 'Knowledge Grounding', description: 'Ground answers in trusted enterprise data; linked to Foundry IQ above', icon: GraduationCap },
@@ -69,22 +69,22 @@ export interface ArchitectureNode {
 
 export const SPINE_NODES: ArchitectureNode[] = [
   {
-    id: 'github-copilot-sdk',
-    label: 'GitHub Copilot SDK',
+    id: 'copilot-harness',
+    label: 'Microsoft Copilot Harness',
     caption: 'Agent Loop runtime that binds skills, tools, and model calls.',
     href: '/concepts/agentic-loop',
     icon: Sparkles,
     weight: 'spine',
-    brandIcon: 'copilot-sdk',
+    brandIcon: 'copilot-harness',
   },
   {
-    id: 'hosted-agent',
-    label: 'Hosted Agent',
-    caption: 'Foundry runtime where skills execute and tools are invoked under policy.',
+    id: 'foundry-agent',
+    label: 'Foundry Agent',
+    caption: 'Foundry runtime where skills execute and tools are invoked under policy: a hosted agent by default, or a prompt agent.',
     href: '/concepts/agents',
     icon: Sparkles,
     weight: 'spine',
-    brandIcon: 'hosted-agent',
+    brandIcon: 'foundry-agent',
   },
   {
     id: 'foundry-model',
@@ -96,6 +96,17 @@ export const SPINE_NODES: ArchitectureNode[] = [
     brandIcon: 'foundry-models',
   },
 ];
+
+export const PROMPT_AGENT_NODE: ArchitectureNode = {
+  id: 'prompt-agent',
+  label: 'Prompt Agent',
+  caption: 'Run the Microsoft Copilot harness as a Foundry-managed prompt agent (preview) instead of shipping hosted-agent code.',
+  href: '/concepts/agent-harness',
+  icon: Bot,
+  weight: 'complementary',
+  selection: { field: 'buildingBlocks', id: 'prompt-agent' },
+  buildGuidance: 'Build the agent as a Foundry prompt agent on the managed Microsoft Copilot harness (preview) instead of a hosted agent: kind: prompt with harness.type: microsoft_copilot_preview, created with azd ai agent init --kind prompt --harness microsoft_copilot_preview (AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true) or the SDK/REST definition. Foundry operates the harness, so build no agent code, container, Dockerfile or hosted-agent protocol and do not install the copilot-sdk build skill. The harness is fixed at creation and cannot be added to an existing agent. Validate preview access, a supported region and a reasoning, tool-calling model first. Not supported: bring-your-own model, Foundry Memory, audio input or WebSocket (so Real-Time Conversations), project-level Responses requests and Grounding with Bing or SharePoint; if the scope needs one of these, custom code or Microsoft Agent Framework orchestration, stop and confirm a hosted agent instead of working around it. Attach skills by immutable Foundry skill version, put tools in an attached toolbox or declared tools, and grant the agent identity (instance_identity.principal_id) Foundry User at project scope for toolbox use and generated files. Every request needs a conversation and goes to the agent endpoint. Trace with Foundry tracing; no in-process OpenTelemetry code. Documentation: https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness',
+};
 
 export const COMPLEMENTARY_NODES: ArchitectureNode[] = [
   {
@@ -162,7 +173,7 @@ export const COMPLEMENTARY_NODES: ArchitectureNode[] = [
     icon: Eye,
     weight: 'complementary',
     selection: { field: 'buildingBlocks', id: 'observability' },
-    buildGuidance: 'Trace backend requests, hosted-agent turns, model calls and MCP tool calls with OpenTelemetry into the selected Application Insights resource. Preserve correlation and redact sensitive content; do not enable raw prompt, completion or tool-content capture without approval.',
+    buildGuidance: 'Trace backend requests, agent turns (in-process OpenTelemetry for a hosted agent, Foundry tracing for a prompt agent), model calls and MCP tool calls into the selected Application Insights resource. Preserve correlation and redact sensitive content; do not enable raw prompt, completion or tool-content capture without approval.',
   },
   {
     id: 'agent-optimizer',
@@ -172,7 +183,7 @@ export const COMPLEMENTARY_NODES: ArchitectureNode[] = [
     icon: SlidersHorizontal,
     weight: 'complementary',
     selection: { field: 'buildingBlocks', id: 'agent-optimizer' },
-    buildGuidance: 'Use Foundry Agent Optimizer with an explicit baseline, representative evaluation dataset, criteria and supported evaluation/optimization models. For hosted agents, validate optimizer-ready configuration and Responses protocol support. Review cost and use safe test tools because evaluations can execute real tool calls. Compare candidate quality and token usage; applying a candidate or redeploying requires approval. Validate current availability before promising support. Documentation: https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview',
+    buildGuidance: 'Use Foundry Agent Optimizer with an explicit baseline, representative evaluation dataset, criteria and supported evaluation/optimization models. For hosted agents, validate optimizer-ready configuration and Responses protocol support; for a Prompt Agent with the Copilot harness, validate optimizer support for the harness runtime first. Review cost and use safe test tools because evaluations can execute real tool calls. Compare candidate quality and token usage; applying a candidate or redeploying requires approval. Validate current availability before promising support. Documentation: https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview',
   },
   {
     id: 'agent-insights',
@@ -209,12 +220,12 @@ export const FOUNDATION_NODES: ArchitectureNode[] = [
   {
     id: 'container-apps',
     label: 'Azure Container Apps',
-    caption: 'Frontend and backend app hosting; the agent remains hosted in Foundry.',
+    caption: 'Frontend and backend app hosting; the agent remains a Foundry agent.',
     href: '/concepts/platform/azure#container-apps',
     icon: Boxes,
     weight: 'foundation',
     selection: { field: 'buildingBlocks', id: 'container-apps' },
-    buildGuidance: 'Host the frontend and backend on Azure Container Apps (ACA); keep the agent on Foundry Hosted Agents. Validate ingress, streaming, health checks, managed identities, scaling and cost for the confirmed scope. ACA is a removable starting default, not a mandatory agent runtime. If it is deselected, do not reintroduce ACA from a guide example or build-mode default; confirm alternative app hosting before provisioning or deployment.',
+    buildGuidance: 'Host the frontend and backend on Azure Container Apps (ACA); keep the agent on Foundry (a hosted agent, or a prompt agent when Prompt Agent is selected). Validate ingress, streaming, health checks, managed identities, scaling and cost for the confirmed scope. ACA is a removable starting default, not a mandatory agent runtime. If it is deselected, do not reintroduce ACA from a guide example or build-mode default; confirm alternative app hosting before provisioning or deployment.',
   },
   {
     id: 'entra-rbac',
@@ -245,7 +256,7 @@ export const FOUNDATION_NODES: ArchitectureNode[] = [
   },
 ];
 
-export const ARCHITECTURE_NODES = [...SPINE_NODES, ...COMPLEMENTARY_NODES, SKILLS_NODE, ...FOUNDATION_NODES];
+export const ARCHITECTURE_NODES = [...SPINE_NODES, PROMPT_AGENT_NODE, ...COMPLEMENTARY_NODES, SKILLS_NODE, ...FOUNDATION_NODES];
 
 export function canonicalArchitectureLabel(label: string): string {
   if (label === 'Toolbox') return 'MCP';
