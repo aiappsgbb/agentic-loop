@@ -1,9 +1,10 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import './styles/app.css';
 
 const BASE_TITLE = 'Agentic Loop';
+const SHOW_MIGRATION_BANNER = import.meta.env.VITE_SHOW_MIGRATION_BANNER === 'true';
 const TITLES: Record<string, string> = {
   '/': 'Agentic Loop · Build with Copilot, run with Foundry',
   '/scenarios': 'Industry scenarios',
@@ -23,6 +24,7 @@ const TITLES: Record<string, string> = {
 };
 
 export default function App() {
+  const migrationBannerRef = useRef<HTMLElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -31,6 +33,22 @@ export default function App() {
     setPreviousPath(location.pathname);
     setMobileOpen(false);
   }
+
+  useLayoutEffect(() => {
+    const banner = migrationBannerRef.current;
+    if (!banner) return;
+    const root = document.documentElement;
+    const updateHeight = () => {
+      root.style.setProperty('--migration-banner-height', `${banner.getBoundingClientRect().height}px`);
+    };
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(banner);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--migration-banner-height');
+    };
+  }, []);
 
   // Scroll to top on every navigation.
   useEffect(() => {
@@ -48,23 +66,31 @@ export default function App() {
   }, [location.pathname]);
 
   return (
-    <div className={`app-shell ${collapsed ? 'is-collapsed' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}>
-      <button
-        className="mobile-menu-btn"
-        type="button"
-        onClick={() => setMobileOpen(v => !v)}
-        aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-        aria-expanded={mobileOpen}
-      >
-        <span className="mobile-menu-bar" />
-        <span className="mobile-menu-bar" />
-        <span className="mobile-menu-bar" />
-      </button>
-      {mobileOpen && <div className="sidebar-scrim" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
-      <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(v => !v)} />
-      <main className="app-main">
-        <Outlet />
-      </main>
-    </div>
+    <>
+      {SHOW_MIGRATION_BANNER && (
+        <section className="migration-banner" aria-label="Site relocation notice" ref={migrationBannerRef}>
+          <p><strong>We've moved!</strong> Our new home is aka.ms/agentic-loop. Please update your bookmark.</p>
+          <a className="migration-banner-link" href="https://aka.ms/agentic-loop">Go to the new site</a>
+        </section>
+      )}
+      <div className={`app-shell ${collapsed ? 'is-collapsed' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}>
+        <button
+          className="mobile-menu-btn"
+          type="button"
+          onClick={() => setMobileOpen(v => !v)}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileOpen}
+        >
+          <span className="mobile-menu-bar" />
+          <span className="mobile-menu-bar" />
+          <span className="mobile-menu-bar" />
+        </button>
+        {mobileOpen && <div className="sidebar-scrim" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
+        <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(v => !v)} />
+        <main className="app-main">
+          <Outlet />
+        </main>
+      </div>
+    </>
   );
 }
