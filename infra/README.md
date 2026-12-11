@@ -27,6 +27,25 @@ site, uses GitHub OIDC to publish to `stapp-agentic-loop-livetest` in
 The separate Pages workflow publishes the same source with its Pages base path.
 `public/staticwebapp.config.json` supplies the portal's SPA navigation fallback.
 
+## Legacy-site migration notice
+
+The Azure build sets `VITE_SHOW_MIGRATION_BANNER=true` to show a persistent,
+non-dismissible notice linking to `https://aka.ms/agentic-loop`. It appears on
+every page, including through Front Door, and stays visible while scrolling.
+The sidebar and mobile menu adjust to the notice's height when its text wraps.
+There is no automatic redirect: the legacy site and its deep links remain usable.
+
+The flag is enabled only on the Azure workflow's build step. GitHub Pages and
+normal local builds leave it unset and do not show the notice. To preview the
+legacy experience locally, run:
+
+```bash
+VITE_SHOW_MIGRATION_BANNER=true npm run dev -- --base=/
+```
+
+The existing post-deployment Front Door cache purge also publishes banner
+changes. Removing the build flag and redeploying removes the notice.
+
 ## Retired reference integration
 
 Kratos is no longer part of the portal. The frontend routes `/reference/kratos`

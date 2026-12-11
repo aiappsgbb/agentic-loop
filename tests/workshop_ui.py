@@ -1,4 +1,8 @@
-"""Non-sensitive browser journeys. Start dev (5173) and preview (4173) first."""
+"""Non-sensitive browser journeys. Start dev (5173) and preview (4173) first.
+
+Set MIGRATION_UI_URL to an Azure-style build with VITE_SHOW_MIGRATION_BANNER=true
+to also exercise the legacy-site notice.
+"""
 import json
 import os
 import re
@@ -116,6 +120,66 @@ class WorkshopJourneys(unittest.TestCase):
         folder = Path(os.environ.get("WORKSHOP_UI_ARTIFACTS", "test-results/workshop"))
         folder.mkdir(parents=True, exist_ok=True)
         self.page.screenshot(path=str(folder / name), full_page=self.page.get_by_role("dialog").count() == 0, animations="disabled")
+
+    def test_migration_banner_hidden_without_flag(self):
+        for base in dict.fromkeys([BASE, STATIC]):
+            with self.subTest(base=base):
+                self.go("/", base)
+                expect(self.page.get_by_role("region", name="Site relocation notice")).to_have_count(0)
+                self.assertEqual(self.page.locator(".sidebar").evaluate(
+                    "element => getComputedStyle(element).top"), "0px")
+                self.page.set_viewport_size({"width": 390, "height": 844})
+                expect(self.page.get_by_role("button", name="Open menu", exact=True)).to_have_css("top", "14px")
+                self.page.set_viewport_size({"width": 1440, "height": 900})
+
+    @unittest.skipUnless(os.environ.get("MIGRATION_UI_URL"), "Set MIGRATION_UI_URL to test the Azure build")
+    def test_migration_banner_on_azure(self):
+        base = os.environ["MIGRATION_UI_URL"].rstrip("/")
+        self.go("/", base)
+        banner = self.page.get_by_role("region", name="Site relocation notice")
+        link = banner.get_by_role("link", name="Go to the new site", exact=True)
+        expect(banner).to_contain_text("Please update your bookmark.")
+        expect(link).to_have_attribute("href", "https://aka.ms/agentic-loop")
+        expect(banner.get_by_role("button")).to_have_count(0)
+        self.assertEqual(self.page.url, base + "/")
+
+        for width, theme in [(1440, "Light"), (1440, "Dark"), (768, "Light"), (390, "Dark"), (320, "Light")]:
+            with self.subTest(width=width, theme=theme):
+                self.page.set_viewport_size({"width": width, "height": 900})
+                self.page.wait_for_function(
+                    "Math.abs(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--migration-banner-height'))"
+                    " - document.querySelector('.migration-banner').getBoundingClientRect().height) < 1")
+                mobile = width <= 860
+                if mobile:
+                    self.page.get_by_role("button", name="Open menu", exact=True).click()
+                self.page.get_by_role("button", name=theme, exact=True).click()
+                self.assertGreaterEqual(self.page.locator(".sidebar").bounding_box()["y"], banner.bounding_box()["height"] - 1)
+                if mobile:
+                    menu = self.page.get_by_role("button", name="Close menu", exact=True)
+                    self.assertGreaterEqual(menu.bounding_box()["y"], banner.bounding_box()["height"])
+                    menu.click()
+                self.page.evaluate("window.scrollTo(0, 600)")
+                self.assertGreater(self.page.evaluate("window.scrollY"), 0)
+                expect(banner).to_be_in_viewport()
+                self.assertAlmostEqual(banner.bounding_box()["y"], 0, delta=1)
+                self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), width)
+                link.focus()
+                self.page.keyboard.press("Tab")
+                self.page.keyboard.press("Shift+Tab")
+                expect(link).to_be_focused()
+                expect(link).to_have_css("outline-style", "solid")
+                self.snapshot(f"migration-banner-{width}-{theme.lower()}.png")
+
+        self.page.get_by_role("button", name="Open menu", exact=True).click()
+        self.page.get_by_role("link", name="Playbook library", exact=True).click()
+        self.page.wait_for_url(base + "/playbooks")
+        expect(banner).to_be_in_viewport()
+        expect(self.page.get_by_role("button", name="Open menu", exact=True)).to_be_visible()
+        self.page.reload()
+        expect(banner).to_be_in_viewport()
+        self.page.route("https://aka.ms/agentic-loop", lambda route: route.fulfill(body="New site"))
+        link.click()
+        self.page.wait_for_url("https://aka.ms/agentic-loop")
 
     def test_retired_reference_routes_and_home_navigation(self):
         for base in dict.fromkeys([BASE, STATIC]):
