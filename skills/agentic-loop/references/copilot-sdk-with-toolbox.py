@@ -1,8 +1,5 @@
 """Microsoft Copilot harness (github-copilot-sdk package) agent that consumes a Foundry toolbox over MCP.
 
-This is the code-based hosted-agent shape; the managed alternative is a prompt agent
-with the Copilot harness (see foundry-prompt-agent-copilot-harness.md).
-
 By default the agent bridges the Foundry toolbox MCP endpoint and exposes every
 toolbox tool (MCP servers, web_search, file_search, ...) to the Copilot harness session,
 and downloads the toolbox's skills from Foundry into a writable temp directory so the

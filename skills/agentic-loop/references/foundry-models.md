@@ -125,8 +125,6 @@ Treat placement as one subscription-specific decision, not a static model lookup
 | Foundry hosted agents | Hosted-agent availability for the target project/account shape |
 | Preview dependencies | Required provider/feature registration and regional availability |
 
-> Prompt agents with the Copilot harness (preview) are available only in a supported-region subset of the prompt-agent regions and do not support BYOM; when that shape is selected, validate the region and model here, see [`foundry-prompt-agent-copilot-harness.md`](foundry-prompt-agent-copilot-harness.md#prerequisites).
-
 Start with the preferred region from the static catalog, then use the target subscription's live availability and quota checks through the maintained `microsoft-foundry` guidance. If any required resource fails, reject that candidate and rank alternatives that satisfy the **complete** resource set; do not move one resource independently unless the architecture explicitly supports cross-region placement.
 
 Write the placement decision to `./.azure/deployment-plan.md`:

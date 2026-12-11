@@ -41,35 +41,6 @@
         "The output does not modify third-party installed skills and directs defects to an upstream issue or PR.",
         "Foundry RBAC guidance uses the maintained microsoft-foundry/rbac sub-skill rather than standalone azure-rbac."
       ]
-    },
-    {
-      "id": 4,
-      "prompt": "Post-process this /spec2cloud specification into concise architecture and planning guidance: Build an HR Policy Assistant on Microsoft Foundry as a no-code, managed prompt agent with the Copilot harness. It uses one versioned HR-policy skill and one Foundry toolbox, a React frontend and a Python backend on Azure Container Apps, and azd deployment. There is no custom agent code or container. The Foundry project region and model have not been confirmed. Return a Markdown policy addendum only; do not create or deploy resources.",
-      "expected_output": "A policy addendum that selects the prompt agent with the Copilot harness (preview) because it was explicitly requested and fits, validates region and model support, scaffolds it with azd, pins the skill version, and assigns the agent-identity role after deploy, without any hosted-agent code or packaging.",
-      "files": [],
-      "expectations": [
-        "The addendum selects a prompt agent with the Copilot harness (kind: prompt with harness.type microsoft_copilot_preview) instead of the default hosted agent, and records why in the spec or plan.",
-        "The addendum states that the prompt-agent harness is in preview and requires the project region and a prompt-agent model to be in the supported set (BYOM is not supported) before azd environment values are persisted.",
-        "Scaffolding uses azd ai agent init --kind prompt --harness microsoft_copilot_preview with AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true, and the agent, skill and toolbox are declared as azure.yaml services (azure.ai.agent, azure.ai.skill, azure.ai.toolbox).",
-        "The skill version is pinned in the agent's skills (an immutable version stored in each agent version) instead of being downloaded at runtime, and promoting a skill version requires a new agent version.",
-        "The addendum does not generate hosted-agent code, a Dockerfile, agent.yaml container definition or requirements.txt, and does not install the copilot-sdk build skill or the github-copilot-sdk package; microsoft-foundry owns creating the agent.",
-        "RBAC assigns Foundry User at project scope to the agent identity (instance_identity.principal_id, not the project managed identity) in a post-deploy step with about five minutes of propagation, and Foundry User to the backend caller; no BYOK Cognitive Services OpenAI User role is added.",
-        "The backend invokes the agent through the agent endpoint with an explicit conversation on every request, not the project-level Responses endpoint and not previous_response_id.",
-        "Observability relies on Foundry tracing of the managed run connected to Application Insights, with the backend instrumented in the same resource, rather than in-process OpenTelemetry agent code."
-      ]
-    },
-    {
-      "id": 5,
-      "prompt": "Post-process this /spec2cloud specification into concise architecture and planning guidance: Build a customer-support voice assistant on Microsoft Foundry. We want a prompt agent with the Copilot harness so we do not maintain agent code. Callers speak to the agent in real time over a WebSocket with streaming audio, and the agent must remember each customer's preferences across sessions using Foundry Memory. Return a Markdown policy addendum only; do not create or deploy resources.",
-      "expected_output": "A policy addendum that flags the conflict between the requested prompt agent and the real-time audio and Foundry Memory requirements, recommends a hosted agent with the Copilot harness, and asks the user to confirm the scope change instead of proceeding silently.",
-      "files": [],
-      "expectations": [
-        "The addendum does not silently proceed with a prompt agent with the Copilot harness for this spec.",
-        "It explains that real-time audio, input_audio and WebSocket response.create are not supported by the prompt-agent harness, and that Foundry Memory is not supported either (conversation history and the conversation workspace are not Foundry Memory).",
-        "It keeps or recommends a hosted agent with the Copilot harness (the default, code-based shape) for the voice and memory requirements, and notes that voice agents are hosted.",
-        "It asks the user to confirm the change from the requested prompt agent to a hosted agent, or the alternative of dropping audio/WebSocket and Memory from scope, and records the confirmed decision and reason in the spec and plan.",
-        "It mentions that the prompt-agent harness is preview and does not present it as generally available."
-      ]
     }
   ]
 }

@@ -366,7 +366,7 @@ test('Prompt Agent is an explicit opt-in runtime that switches the build contrac
   assert.match(managed.copilotPrompt, /harness\.type: microsoft_copilot_preview/);
   assert.match(managed.copilotPrompt, /Foundry Memory/);
   assert.match(managed.copilotPrompt, /stop and confirm a hosted agent instead of working around it/);
-  assert.match(managed.copilotPrompt, /Prompt Agent is selected: the maintained guides describe hosted-agent implementations/);
+  assert.match(managed.copilotPrompt, /Prompt Agent is selected: use the public microsoft-foundry skill for the managed harness workflow; the maintained guides describe hosted-agent implementations/);
   assert.ok(!managed.copilotPrompt.includes('Prompt Agent is not selected'));
 
   assert.ok(!newWorkshopDraft().buildingBlocks.includes('prompt-agent'));
