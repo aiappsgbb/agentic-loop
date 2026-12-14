@@ -1,31 +1,22 @@
 name: Deploy to Azure Front Door (SWA origin)
 
-# Runs alongside the GitHub Pages deploy (deploy.yml). GitHub Pages remains the
-# canonical build, served at https://aiappsgbb.github.io/agentic-loop/ with the
-# baked-in base path `/agentic-loop/`.
-#
-# This job restores the bare-root production site behind Azure Front Door. It
-# rebuilds the app with a ROOT base (`--base=/`, overriding vite.config.ts) and
-# publishes it to the existing Azure Static Web App `stapp-agentic-loop-livetest`,
-# which is the origin for the `afd-agentic-loop` Front Door endpoint
-# (subscription ME-MngEnvMCAP979166-fruocco-2). A root base is required because
-# the app's react-router basename is `import.meta.env.BASE_URL`; serving the
-# `/agentic-loop/` build at the AFD root would leave the router unable to match
-# any route.
+# Azure hosts only the standalone migration notice in infra/legacy-site.
+# The full app, content, and videos are built only by deploy.yml for GitHub Pages.
+# Front Door forwards to the same SWA, so both legacy addresses show the notice.
 #
 # Auth is keyless: GitHub OIDC -> user-assigned managed identity
 # id-agentic-loop-cicd (rg-agentic-loop-livetest). The SWA deployment token is
 # fetched at runtime, so no long-lived secret is stored in the repo. After a
-# successful upload the Front Door endpoint is purged so the new content is
-# served immediately.
+# successful deployment the Front Door cache is purged and both public hosts
+# are checked against the exact notice HTML before the release can pass.
 
 on:
   push:
     branches: [main]
-    # Only ignore pure documentation. Everything under src/, public/, skills/,
-    # playbooks/ can be a build input, so do not broaden this list.
-    paths-ignore:
-      - 'docs/**'
+    paths:
+      - '.github/workflows/deploy-afd.yml'
+      - 'infra/legacy-site/**'
+      - 'scripts/validate-legacy-site.mjs'
   workflow_dispatch:
 
 permissions:
@@ -54,22 +45,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
-
-      # Override the GitHub Pages base (/agentic-loop/) with a root base so the
-      # app is served at the Front Door root (https://<endpoint>/...).
-      - name: Build (root base)
-        env:
-          VITE_SHOW_MIGRATION_BANNER: 'true'
-        run: npm run build -- --base=/
-
-      # Preserve the committed SPA config, but serve duplicate videos from Pages
-      # so the legacy SWA stays below its 250 MiB content limit.
-      - name: Prepare size-limited Static Web App content
-        run: node scripts/prepare-swa.mjs
+      - name: Validate notice-only Static Web App content
+        run: node scripts/validate-legacy-site.mjs
 
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -93,8 +71,11 @@ jobs:
         with:
           azure_static_web_apps_api_token: ${{ steps.swa.outputs.token }}
           action: upload
-          app_location: dist
+          app_location: infra/legacy-site
+          api_location: ''
+          output_location: ''
           skip_app_build: true
+          skip_api_build: true
 
       # ARM incremental deployments do not delete resources omitted from Bicep.
       # Retire only the old integration routes, never the standalone apps.
@@ -121,3 +102,33 @@ jobs:
             --profile-name "$AFD_PROFILE" \
             --endpoint-name "$AFD_ENDPOINT" \
             --content-paths "/*"
+
+      - name: Verify notice on SWA and Front Door
+        run: |
+          swa_host=$(az staticwebapp show \
+            --name "$SWA_NAME" --resource-group "$AFD_RESOURCE_GROUP" \
+            --query defaultHostname -o tsv)
+          afd_host=$(az afd endpoint show \
+            --resource-group "$AFD_RESOURCE_GROUP" \
+            --profile-name "$AFD_PROFILE" --endpoint-name "$AFD_ENDPOINT" \
+            --query hostName -o tsv)
+          response="$RUNNER_TEMP/legacy-notice-response.html"
+          for host in "$swa_host" "$afd_host"; do
+            for path in / /playbooks /videos/automated-claims-processing-fraud-detection.mp4; do
+              url="https://$host$path"
+              for attempt in {1..12}; do
+                if status=$(curl --fail --silent --show-error --max-time 15 --max-filesize 16384 \
+                    --write-out '%{http_code}' "$url" --output "$response") &&
+                    [ "$status" = 200 ] && cmp -s infra/legacy-site/index.html "$response"; then
+                  echo "Verified migration notice: $url"
+                  break
+                fi
+                if [ "$attempt" -eq 12 ]; then
+                  echo "::error::Migration notice not served at $url"
+                  exit 1
+                fi
+                echo "Waiting for migration notice at $url (attempt $attempt/12)"
+                sleep 10
+              done
+            done
+          done

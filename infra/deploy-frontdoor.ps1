@@ -43,4 +43,4 @@ Write-Host ""
 Write-Host "✅ Front Door deployed." -ForegroundColor Green
 Write-Host "   Host: https://$fdHost" -ForegroundColor Green
 Write-Host ""
-Write-Host "Build the portal with npm run build -- --base=/ before publishing to the SWA." -ForegroundColor Yellow
+Write-Host "Publish only infra/legacy-site through deploy-afd.yml; do not upload the full app's dist directory." -ForegroundColor Yellow

@@ -33,4 +33,5 @@ Customer/scenario recommendations use the shared requirement coverage model in `
 ## Build
 
 - Editing existing `.md`/`.json`: `npm run dev` hot-reloads — just save.
-- For production: `npm run build`, then deploy `dist/`.
+- For the full GitHub Pages website: `npm run build`, then publish `dist/`.
+- Legacy Azure SWA / Front Door hosting publishes only `infra/legacy-site/` through `deploy-afd.yml`. Validate it with `node scripts/validate-legacy-site.mjs`; never upload the full app's `dist/` to the legacy SWA.
