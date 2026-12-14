@@ -1,7 +1,8 @@
 """Non-sensitive browser journeys. Start dev (5173) and preview (4173) first.
 
-Set MIGRATION_UI_URL to an Azure-style build with VITE_SHOW_MIGRATION_BANNER=true
-to also exercise the legacy-site notice.
+Set LEGACY_UI_URL to the standalone Azure notice served by the SWA emulator.
+MIGRATION_UI_URL optionally tests the React app's VITE_SHOW_MIGRATION_BANNER flag;
+the Azure deployment no longer builds that app.
 """
 import json
 import os
@@ -132,8 +133,48 @@ class WorkshopJourneys(unittest.TestCase):
                 expect(self.page.get_by_role("button", name="Open menu", exact=True)).to_have_css("top", "14px")
                 self.page.set_viewport_size({"width": 1440, "height": 900})
 
-    @unittest.skipUnless(os.environ.get("MIGRATION_UI_URL"), "Set MIGRATION_UI_URL to test the Azure build")
-    def test_migration_banner_on_azure(self):
+    @unittest.skipUnless(os.environ.get("LEGACY_UI_URL"), "Set LEGACY_UI_URL to test the notice-only Azure site")
+    def test_legacy_notice_without_app_content(self):
+        base = os.environ["LEGACY_UI_URL"].rstrip("/")
+        requests = []
+        self.page.on("request", lambda request: requests.append(request.resource_type))
+        for width, path in [
+            (1440, "/"),
+            (390, "/playbooks/copilot-sdk"),
+            (320, "/scenarios/previous-bookmark"),
+            (390, "/videos/automated-claims-processing-fraud-detection.mp4"),
+        ]:
+            with self.subTest(width=width, path=path):
+                requests.clear()
+                self.page.set_viewport_size({"width": width, "height": 844})
+                response = self.page.goto(base + path)
+                self.page.wait_for_load_state("networkidle")
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.text(), Path("infra/legacy-site/index.html").read_text())
+                self.assertEqual(response.headers.get("cache-control"), "no-store")
+                self.assertEqual(self.page.url, base + path)
+                expect(self.page.get_by_role("heading", name="We've moved.", exact=True)).to_be_visible()
+                link = self.page.get_by_role("link", name="Go to the new site", exact=True)
+                expect(link).to_have_attribute("href", "https://aka.ms/agentic-loop")
+                expect(self.page.get_by_text("Please update your bookmark.", exact=False)).to_be_visible()
+                expect(self.page.locator("script, img, video, iframe, nav")).to_have_count(0)
+                self.assertEqual(requests, ["document"])
+                self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), width)
+                self.page.keyboard.press("Tab")
+                expect(link).to_be_focused()
+                expect(link).to_have_css("outline-style", "solid")
+                self.snapshot(f"legacy-notice-{width}.png")
+        self.page.route("https://aka.ms/agentic-loop", lambda route: route.fulfill(body="New site"))
+        link.click()
+        self.page.wait_for_url("https://aka.ms/agentic-loop")
+        with self.browser.new_context(java_script_enabled=False) as context:
+            page = context.new_page()
+            page.goto(base + "/workshop")
+            expect(page.get_by_role("heading", name="We've moved.", exact=True)).to_be_visible()
+            expect(page.get_by_role("link", name="Go to the new site", exact=True)).to_be_visible()
+
+    @unittest.skipUnless(os.environ.get("MIGRATION_UI_URL"), "Set MIGRATION_UI_URL to test the optional React banner")
+    def test_optional_migration_banner(self):
         base = os.environ["MIGRATION_UI_URL"].rstrip("/")
         self.go("/", base)
         banner = self.page.get_by_role("region", name="Site relocation notice")
