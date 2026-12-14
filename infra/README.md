@@ -27,13 +27,30 @@ site, uses GitHub OIDC to publish to `stapp-agentic-loop-livetest` in
 The separate Pages workflow publishes the same source with its Pages base path.
 `public/staticwebapp.config.json` supplies the portal's SPA navigation fallback.
 
+### SWA content limit and demo videos
+
+The legacy SWA has a 262,144,000-byte (250 MiB) content limit. Demo videos alone
+exceed it, so the Azure workflow runs `node scripts/prepare-swa.mjs` after the
+root-base build. This changes only `dist/`: it replaces each copied video with
+an explicit `302` route to the same file under
+`https://aiappsgbb.github.io/agentic-loop/videos/`, excludes `/videos/*` from the
+SPA fallback, and removes the duplicate video files from the Azure upload.
+Other routes, fallback exclusions and headers are preserved. The step fails
+before upload if the remaining content still exceeds the limit or required
+build files are missing.
+
+GitHub Pages retains all videos; its build does not run this preparation step.
+Publish new or changed videos there before deploying the Azure package that
+references them. The existing video player and bookmarked media URLs follow
+the media redirects, while page URLs remain on the legacy site.
+
 ## Legacy-site migration notice
 
 The Azure build sets `VITE_SHOW_MIGRATION_BANNER=true` to show a persistent,
 non-dismissible notice linking to `https://aka.ms/agentic-loop`. It appears on
 every page, including through Front Door, and stays visible while scrolling.
 The sidebar and mobile menu adjust to the notice's height when its text wraps.
-There is no automatic redirect: the legacy site and its deep links remain usable.
+There is no automatic page redirect: the legacy site and its deep links remain usable.
 
 The flag is enabled only on the Azure workflow's build step. GitHub Pages and
 normal local builds leave it unset and do not show the notice. To preview the
