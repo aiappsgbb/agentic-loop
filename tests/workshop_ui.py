@@ -138,14 +138,17 @@ class WorkshopJourneys(unittest.TestCase):
         base = os.environ["LEGACY_UI_URL"].rstrip("/")
         requests = []
         self.page.on("request", lambda request: requests.append(request.resource_type))
-        for width, path in [
-            (1440, "/"),
-            (390, "/playbooks/copilot-sdk"),
-            (320, "/scenarios/previous-bookmark"),
-            (390, "/videos/automated-claims-processing-fraud-detection.mp4"),
+        for width, theme, path in [
+            (1440, "dark", "/"),
+            (1440, "light", "/"),
+            (768, "dark", "/workshop"),
+            (390, "light", "/playbooks/copilot-sdk"),
+            (320, "light", "/scenarios/previous-bookmark"),
+            (390, "dark", "/videos/automated-claims-processing-fraud-detection.mp4"),
         ]:
-            with self.subTest(width=width, path=path):
+            with self.subTest(width=width, theme=theme, path=path):
                 requests.clear()
+                self.page.emulate_media(color_scheme=theme)
                 self.page.set_viewport_size({"width": width, "height": 844})
                 response = self.page.goto(base + path)
                 self.page.wait_for_load_state("networkidle")
@@ -153,8 +156,11 @@ class WorkshopJourneys(unittest.TestCase):
                 self.assertEqual(response.text(), Path("infra/legacy-site/index.html").read_text())
                 self.assertEqual(response.headers.get("cache-control"), "no-store")
                 self.assertEqual(self.page.url, base + path)
+                expect(self.page.locator("html")).to_have_css("color-scheme", theme)
+                expect(self.page.get_by_text("Agentic Loop", exact=True)).to_be_visible()
                 expect(self.page.get_by_role("heading", name="We've moved.", exact=True)).to_be_visible()
                 link = self.page.get_by_role("link", name="Go to the new site", exact=True)
+                expect(link).to_be_in_viewport()
                 expect(link).to_have_attribute("href", "https://aka.ms/agentic-loop")
                 expect(self.page.get_by_text("Please update your bookmark.", exact=False)).to_be_visible()
                 expect(self.page.locator("script, img, video, iframe, nav")).to_have_count(0)
@@ -163,7 +169,7 @@ class WorkshopJourneys(unittest.TestCase):
                 self.page.keyboard.press("Tab")
                 expect(link).to_be_focused()
                 expect(link).to_have_css("outline-style", "solid")
-                self.snapshot(f"legacy-notice-{width}.png")
+                self.snapshot(f"legacy-notice-{width}-{theme}.png")
         self.page.route("https://aka.ms/agentic-loop", lambda route: route.fulfill(body="New site"))
         link.click()
         self.page.wait_for_url("https://aka.ms/agentic-loop")
